@@ -4,13 +4,7 @@
    Todos tienen una copia entera de la partida. Quien toca algo sube el número de versión
    y la manda; el resto se queda con la más nueva. No hace falta que quien la creó siga conectado. */
 
-let sala = null; // { codigo, canal, dentro, creando, vista, ... }
-let yo = null; // { id, nombre }
-
 const FASES = ['sala', 'mesa', 'previa', 'jugando', 'resultado', 'fin'];
-const VENCE = 12 * 60 * 60 * 1000; // pasado ese tiempo no se intenta volver a la partida
-
-const enLinea = () => Boolean(sala?.dentro);
 const deEquipo = (i) => (e.jugadores || []).filter((j) => j.equipo === i);
 const jugador = (id) => (e.jugadores || []).find((j) => j.id === id);
 const miEquipo = () => jugador(yo?.id)?.equipo;
@@ -31,9 +25,7 @@ const nombreDescribe = () => jugador(e.describe)?.nombre || 'alguien del equipo'
 
 /* ---------- Mandar y recibir la partida ---------- */
 
-function guardarSala() {
-  try { localStorage.setItem('contrarreloj.online', JSON.stringify({ codigo: sala.codigo, yo, cuando: Date.now(), e, usadas })); } catch { /* sin almacenamiento no se puede volver */ }
-}
+function guardarSala() { anotar('contrarreloj.online', { codigo: sala.codigo, yo, cuando: Date.now(), e, usadas }); }
 function compartir() {
   e.v = (e.v || 0) + 1;
   e.de = yo.id;
@@ -68,16 +60,12 @@ function partidaValida(p) {
 
 function recibir(tipo, datos) {
   if (!sala) return;
-  if (tipo === 'hola') {
-    // Contesta uno solo: el primero que llega hace callar a los demás.
-    if (sala.dentro) { clearTimeout(sala.respuesta); sala.respuesta = setTimeout(mandarPartida, 40 + Math.random() * 360); }
-    return;
-  }
+  if (tipo === 'hola') { if (sala.dentro) contestar(); return; }
   if (tipo !== 'partida' || !partidaValida(datos)) return;
   clearTimeout(sala.buscando);
   if (!sala.dentro) { sala.vista = datos; pintarEntrar(); return; }
   if (datos.v < e.v || (datos.v === e.v && datos.de < e.de)) {
-    clearTimeout(sala.respuesta); sala.respuesta = setTimeout(mandarPartida, 40 + Math.random() * 360);
+    contestar();
     return;
   }
   clearTimeout(sala.respuesta);
@@ -116,60 +104,10 @@ function aplicar({ usadas: nuevasUsadas, resta, ...partida }) {
 
 /* ---------- Crear, unirse y salir ---------- */
 
-function abrirSala(codigo, opciones) {
-  sala?.canal.cerrar();
-  sala = { codigo, dentro: false, ...opciones };
-  const esta = sala;
-  let aviso;
-  sala.canal = abrirCanal(codigo, {
-    alEntrar: () => {
-      if (sala !== esta) return;
-      clearTimeout(aviso); $('conexion').hidden = true;
-      if (sala.creando) { pintarEntrar(); return; }
-      sala.canal.enviar('hola', {});
-      if (!sala.dentro) {
-        clearTimeout(sala.buscando);
-        sala.buscando = setTimeout(() => sala === esta && noEsta(), 4000);
-      }
-    },
-    alMensaje: (tipo, datos) => { if (sala === esta) recibir(tipo, datos); },
-    alCortarse: () => {
-      if (sala !== esta) return;
-      clearTimeout(aviso);
-      aviso = setTimeout(() => {
-        if (sala !== esta) return;
-        $('conexion').hidden = false;
-        if (!sala.dentro && !$('entrar').hidden) errorEntrar('No hay conexión. Revisá internet, seguimos probando.');
-      }, 2000);
-    },
-  });
-}
-
-function errorEntrar(texto) { $('entrar-error').textContent = texto; $('entrar-error').hidden = !texto; }
-function noEsta() {
-  cerrarSala();
-  pintarEntrar();
-  errorEntrar('No encontramos esa partida. Revisá el código y que alguien la tenga abierta en la pantalla.');
-  $('codigo').focus();
-}
-function cerrarSala() {
-  if (!sala) return;
-  clearTimeout(sala.buscando); clearTimeout(sala.respuesta);
-  sala.canal.cerrar();
-  sala = null;
-  $('conexion').hidden = true;
-}
-
 // Pantalla de entrada: primero el código (si se une), después el nombre y el equipo.
 function pintarEntrar() {
   const lista = sala && (sala.creando ? { ...e, jugadores: [] } : sala.vista);
-  const buscando = Boolean(sala) && !lista;
-  $('entrar-titulo').textContent = sala?.creando ? 'Crear partida' : 'Unirse a la partida';
-  $('paso-codigo').hidden = Boolean(lista);
-  $('codigo').disabled = buscando;
-  $('buscar').disabled = buscando;
-  $('buscar').textContent = buscando ? 'Buscando la partida…' : 'Buscar la partida';
-  $('paso-nombre').hidden = !lista;
+  pintarPasos(lista);
   if (lista) {
     const marcado = document.querySelector('[name=equipo]:checked')?.value;
     $('elegir-equipo').replaceChildren(...lista.equipos.map((eq, i) => {
@@ -191,7 +129,7 @@ function pintarEntrar() {
 
 function entrar(nombre, eq) {
   yo = { id: alAzar(12), nombre };
-  try { localStorage.setItem('contrarreloj.nombre', JSON.stringify(nombre)); } catch { /* sin almacenamiento */ }
+  anotar('contrarreloj.nombre', nombre);
   const mio = { id: yo.id, nombre, equipo: eq };
   if (sala.creando) {
     sala.creando = false;
@@ -223,41 +161,15 @@ function salir() {
   }
   if (reloj) detenerReloj();
   caminata++; posVisible = null;
-  const canal = sala?.canal;
   const { sonido } = e;
-  if (sala) { clearTimeout(sala.buscando); clearTimeout(sala.respuesta); }
-  sala = null; yo = null;
-  setTimeout(() => canal?.cerrar(), 300); // tiempo para que salga el último mensaje
-  try { localStorage.removeItem('contrarreloj.online'); } catch { /* sin almacenamiento */ }
-  $('conexion').hidden = true;
-  soltarPantalla();
+  dejarSala();
   e = { ...nueva(), ...leer('contrarreloj.partida', {}), sonido };
   usadas = { azul: [], amarilla: [], ...leer('contrarreloj.usadas', {}) };
   e.fase = 'inicio'; e.dado = null; e.carta = null;
-  history.replaceState(null, '', location.pathname);
   guardar(); pintar();
 }
 
 /* ---------- Sala de espera ---------- */
-
-const linkSala = () => `${location.origin}/?sala=${sala.codigo}`;
-
-function pintarInvitacion(destino) {
-  $(destino).append($('invitacion'));
-  if ($('codigo-sala').dataset.codigo === sala.codigo) return;
-  $('codigo-sala').dataset.codigo = sala.codigo;
-  $('codigo-sala').setAttribute('aria-label', `Código ${[...sala.codigo].join(' ')}`);
-  $('codigo-sala').replaceChildren(...[...sala.codigo].map((l) => {
-    const s = document.createElement('span'); s.textContent = l; s.setAttribute('aria-hidden', 'true'); return s;
-  }));
-  const qr = codigoQR(linkSala());
-  $('qr').hidden = !qr;
-  if (qr) {
-    const d = qr.map((fila, y) => fila.map((b, x) => (b ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join('')).join('');
-    $('qr').replaceChildren(svg('rect', { width: 37, height: 37, fill: '#fff' }), svg('path', { d, fill: '#000' }));
-  }
-  $('compartir').textContent = navigator.share ? 'Compartir el link' : 'Copiar el link';
-}
 
 function pintarSala() {
   pintarInvitacion('sala-invitacion');
@@ -295,25 +207,9 @@ function empezarSala() {
   ir('mesa');
 }
 
-/* ---------- Pantalla encendida mientras se juega online ---------- */
-
-let vigilia = null;
-function prenderPantalla() { navigator.wakeLock?.request('screen').then((w) => { if (enLinea()) vigilia = w; else w.release(); }).catch(() => {}); }
-function soltarPantalla() { vigilia?.release().catch(() => {}); vigilia = null; }
-
 /* ---------- Arranque: lo llama juego.js cuando ya cargó las cartas ---------- */
 
 function prepararSala() {
-  $('crear').addEventListener('click', () => { errorEntrar(''); abrirSala(alAzar(6), { creando: true }); pintarEntrar(); $('nombre').focus(); });
-  $('unirse').addEventListener('click', () => { errorEntrar(''); $('codigo').value = ''; pintarEntrar(); $('codigo').focus(); });
-  $('codigo').addEventListener('input', () => { $('codigo').value = limpiarCodigo($('codigo').value); errorEntrar(''); });
-  $('nombre').value = leer('contrarreloj.nombre', '');
-  $('form-codigo').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const codigo = limpiarCodigo($('codigo').value);
-    if (codigo.length !== 6) { errorEntrar('El código tiene 6 letras o números.'); $('codigo').focus(); return; }
-    errorEntrar(''); abrirSala(codigo, {}); pintarEntrar();
-  });
   $('form-nombre').addEventListener('submit', (ev) => {
     ev.preventDefault();
     const nombre = $('nombre').value.trim().slice(0, 16);
@@ -322,37 +218,11 @@ function prepararSala() {
     if (!elegido) { errorEntrar('Elegí un equipo.'); return; }
     errorEntrar(''); entrar(nombre, Number(elegido.value));
   });
-  $('entrar-volver').addEventListener('click', () => { cerrarSala(); history.replaceState(null, '', location.pathname); pintar(); });
   $('sala-empezar').addEventListener('click', empezarSala);
-  document.querySelectorAll('[data-salir]').forEach((b) => b.addEventListener('click', () => { $('confirmar-salir').returnValue = 'no'; $('confirmar-salir').showModal(); }));
-  $('confirmar-salir').addEventListener('close', () => { if ($('confirmar-salir').returnValue === 'si') salir(); });
-  $('invitar').addEventListener('click', () => { pintarInvitacion('dialogo-invitacion'); $('dialogo-invitar').showModal(); });
-  $('compartir').addEventListener('click', async () => {
-    const boton = $('compartir');
-    if (navigator.share) { navigator.share({ title: 'Contrarreloj', text: `Sumate a la partida de Contrarreloj. Código: ${sala.codigo}`, url: linkSala() }).catch(() => {}); return; }
-    try { await navigator.clipboard.writeText(linkSala()); boton.textContent = 'Link copiado'; } catch { boton.textContent = linkSala(); }
-    setTimeout(() => { boton.textContent = 'Copiar el link'; }, 2500);
-  });
   $('describo-yo').addEventListener('click', () => { e.describe = yo.id; guardar(); pintar(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !sala) return;
-    sala.canal.revisar();
-    if (sala.dentro) { prenderPantalla(); sala.canal.enviar('hola', {}); }
-  });
-
-  // Con un link de invitación se va directo a entrar; si no, se vuelve a la partida que quedó abierta.
-  const pedido = limpiarCodigo(new URLSearchParams(location.search).get('sala') || '');
-  const previa = leer('contrarreloj.online', null);
-  const sigue = previa?.yo && previa.e && Date.now() - previa.cuando < VENCE;
-  if (sigue && (!pedido || pedido === previa.codigo)) {
-    yo = previa.yo;
+  return prepararEntrada((previa) => {
     e = { ...nueva(), ...previa.e }; usadas = previa.usadas;
-    abrirSala(previa.codigo, { dentro: true, mio: jugador(yo.id) });
     if (e.fase === 'jugando') e.fase = 'resultado';
-    history.replaceState(null, '', location.pathname);
-    prenderPantalla();
-    return true;
-  }
-  if (pedido.length === 6) { $('codigo').value = pedido; abrirSala(pedido, {}); pintarEntrar(); return 'entrando'; }
-  return false;
+    return jugador(yo.id);
+  });
 }

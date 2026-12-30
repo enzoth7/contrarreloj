@@ -1,5 +1,51 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "sala",
+          "value": "(?<codigo>.*)"
+        }
+      ],
+      "destination": "/contrarreloj?sala=:codigo",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "impostor",
+          "value": "(?<codigo>.*)"
+        }
+      ],
+      "destination": "/impostor?sala=:codigo",
+      "permanent": false
+    },
+    {
+      "source": "/contrarreloj.html",
+      "destination": "/contrarreloj",
+      "permanent": true
+    },
+    {
+      "source": "/impostor.html",
+      "destination": "/impostor",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/contrarreloj",
+      "destination": "/contrarreloj.html"
+    },
+    {
+      "source": "/impostor",
+      "destination": "/impostor.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

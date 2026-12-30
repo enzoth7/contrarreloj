@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>El Impostor: juego de palabras online para jugar con amigos</title>
+<meta name="description" content="Todos reciben la misma palabra menos el impostor, que solo tiene una pista. Creá la partida, pasá el código y jueguen cada uno con su celular. Gratis y sin registrarse.">
+<link rel="canonical" href="https://juegocontrarreloj.vercel.app/impostor">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Contrarreloj">
+<meta property="og:locale" content="es_UY">
+<meta property="og:url" content="https://juegocontrarreloj.vercel.app/impostor">
+<meta property="og:title" content="El Impostor: juego de palabras online para jugar con amigos">
+<meta property="og:description" content="Todos reciben la misma palabra menos el impostor, que solo tiene una pista. Creá la partida, pasá el código y jueguen cada uno con su celular. Gratis y sin registrarse.">
+<meta property="og:image" content="https://juegocontrarreloj.vercel.app/compartir-impostor.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El Impostor, cuatro fichas iguales y una con antifaz">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://juegocontrarreloj.vercel.app/compartir-impostor.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icono-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilos.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://juegocontrarreloj.vercel.app/#website","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","inLanguage":"es-UY"},{"@type":["WebApplication","Game"],"@id":"https://juegocontrarreloj.vercel.app/impostor#juego","url":"https://juegocontrarreloj.vercel.app/impostor","name":"El Impostor","description":"Todos reciben la misma palabra menos el impostor, que solo tiene una pista. Creá la partida, pasá el código y jueguen cada uno con su celular. Gratis y sin registrarse.","inLanguage":"es-UY","image":"https://juegocontrarreloj.vercel.app/compartir-impostor.png","applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Requiere JavaScript","isAccessibleForFree":true,"genre":["Juego de palabras","Juego de deducción social"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":3},"offers":{"@type":"Offer","price":"0","priceCurrency":"UYU"},"isPartOf":{"@id":"https://juegocontrarreloj.vercel.app/#website"}}]}</script>
+</head>
+<body>
+
+<main id="inicio" class="pantalla inicio">
+  <script>
+    // Con una partida empezada, no mostrar el inicio mientras cargan las palabras.
+    try { if (location.search.includes('sala=') || localStorage['impostor.online']) document.getElementById('inicio').hidden = true; } catch {}
+  </script>
+  <a class="otro-juego" href="/">Elegir otro juego</a>
+  <h1>
+    <span class="titulo titulo-cartas" aria-hidden="true"><span>I</span><span>M</span><span>P</span><span>O</span><span>S</span><span>T</span><span>O</span><span>R</span></span>
+    <span class="bajada"><span class="solo-lectores">El Impostor. </span>Uno no sabe la palabra. Descubran quién</span>
+  </h1>
+  <div class="config">
+    <button type="button" class="boton principal" id="crear">Crear partida</button>
+    <button type="button" class="boton" id="unirse">Unirse a la partida</button>
+    <p class="ayuda">Hacen falta 3 personas o más, cada una con su celular. Funciona mejor de 5 en adelante.</p>
+  </div>
+
+  <div class="info">
+    <section>
+      <h2>Cómo se juega al Impostor</h2>
+      <p>Todos ven la misma palabra en su celular, menos una persona elegida al azar: el impostor, que solo recibe una pista.</p>
+      <ol>
+        <li>Mirá tu palabra sin que nadie vea tu pantalla.</li>
+        <li>Por turno, cada uno dice en voz alta una palabra relacionada. El impostor disimula con lo que puede.</li>
+        <li>Conversen y voten a quién echar. El celular cuenta los votos y muestra si era el impostor.</li>
+        <li>Si no era, sigue otra ronda con uno menos. El grupo gana si lo descubre; el impostor gana si llega a los últimos dos.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Una partida de ejemplo</h2>
+      <p>Son 347 palabras de cultura general con mirada uruguaya. Esto es lo que ve cada uno cuando toca su carta:</p>
+      <div class="muestras"><ul class="muestra amarilla" aria-label="Lo que ve el grupo"><li><small>Tu palabra</small>Jaime Roos</li></ul><ul class="muestra amarilla" aria-label="Lo que ve el impostor"><li><small>Sos el impostor. Tu pista</small>Murga</li></ul></div>
+    </section>
+    <section>
+      <h2>Preguntas sobre El Impostor</h2>
+      <h3>¿Cuántas personas hacen falta?</h3>
+      <p>Tres como mínimo. De cinco en adelante hay más rondas y al impostor le cuesta menos esconderse.</p>
+      <h3>¿El impostor sabe que es el impostor?</h3>
+      <p>Sí. En lugar de la palabra ve una pista, que alcanza para disimular pero no la revela.</p>
+      <h3>¿Qué pasa si hay empate en la votación?</h3>
+      <p>Se vota de nuevo solo entre los empatados. Si vuelven a empatar no sale nadie y se juega otra ronda.</p>
+      <h3>¿Se puede jugar a distancia?</h3>
+      <p>Sí, por videollamada. Cada persona entra con el código, el link o el QR desde donde esté.</p>
+      <h3>¿Hay que descargar algo o crear una cuenta?</h3>
+      <p>No. Se juega desde el navegador, gratis y sin registrarse. La partida vive en los celulares conectados y no se guarda en ningún servidor.</p>
+    </section>
+  </div>
+</main>
+
+<main id="entrar" class="pantalla entrar" hidden>
+  <div>
+    <h2 id="entrar-titulo">Unirse a la partida</h2>
+    <form id="form-codigo" class="config" novalidate>
+      <div id="paso-codigo" class="config">
+        <label for="codigo">Código de 6 letras o números</label>
+        <input id="codigo" class="campo codigo-campo" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button class="boton principal" id="buscar">Buscar la partida</button>
+      </div>
+    </form>
+    <form id="form-nombre" novalidate>
+      <div id="paso-nombre" class="config" hidden>
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" class="campo" maxlength="16" autocomplete="given-name" enterkeyhint="done">
+        <button class="boton principal">Entrar</button>
+      </div>
+    </form>
+    <p id="entrar-error" class="error" role="alert" hidden></p>
+    <button type="button" class="boton-texto" id="entrar-volver">Volver</button>
+  </div>
+</main>
+
+<main id="sala" class="pantalla sala" hidden>
+  <section id="sala-invitacion">
+    <div id="invitacion" class="invitacion">
+      <p>Entren con este código o escaneando el QR.</p>
+      <p id="codigo-sala" class="codigo-sala" role="img"></p>
+      <svg id="qr" class="qr" viewBox="0 0 37 37" role="img" aria-label="Código QR para entrar a la partida" shape-rendering="crispEdges"></svg>
+      <button type="button" class="boton" id="compartir">Compartir el link</button>
+    </div>
+  </section>
+  <section class="sala-gente">
+    <h2>Quiénes juegan</h2>
+    <ul id="sala-gente" class="sala-lista" aria-live="polite"></ul>
+    <button type="button" class="boton principal" id="sala-empezar">Empezar la partida</button>
+    <p id="sala-ayuda" class="ayuda"></p>
+    <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
+  </section>
+</main>
+
+<main id="ronda" class="pantalla ronda" hidden>
+  <section class="ronda-carta">
+    <h2 id="ronda-titulo" tabindex="-1"></h2>
+    <button type="button" id="carta" class="secreta" aria-live="polite"></button>
+    <p id="ronda-aviso" class="aviso" hidden></p>
+  </section>
+  <section class="ronda-gente">
+    <p id="ronda-empieza" class="describe-turno"></p>
+    <ol id="ronda-orden" class="orden"></ol>
+    <p class="ayuda" id="ronda-ayuda">Cada uno dice en voz alta una palabra relacionada, sin delatar la suya.</p>
+    <button type="button" class="boton principal" id="a-votar">Pasar a votar</button>
+    <div class="botonera">
+      <button type="button" class="boton-texto" id="invitar"></button>
+      <button type="button" class="boton-texto" id="ver-reglas">Reglas</button>
+      <button type="button" class="boton-texto" id="terminar">Volver a la sala</button>
+      <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
+    </div>
+  </section>
+</main>
+
+<main id="votar" class="pantalla entrar" hidden>
+  <div>
+    <h2 id="votar-titulo" tabindex="-1">¿Quién es el impostor?</h2>
+    <form id="form-voto" class="config" novalidate>
+      <fieldset>
+        <legend id="votar-leyenda" class="solo-lectores">Votá a una persona</legend>
+        <ul id="opciones" class="elegir-equipo"></ul>
+      </fieldset>
+      <button class="boton principal" id="dar-voto"></button>
+    </form>
+    <p id="votar-estado" class="describe-turno"></p>
+    <p id="votar-faltan" aria-live="polite"></p>
+    <button type="button" class="boton-texto" id="cerrar-votos">Cerrar la votación sin esperar</button>
+    <button type="button" class="boton-texto" id="seguir-hablando">Seguir hablando antes de votar</button>
+  </div>
+</main>
+
+<main id="echado" class="pantalla centrada" hidden>
+  <div>
+    <h2 id="echado-titulo" tabindex="-1"></h2>
+    <p id="echado-texto"></p>
+    <ul id="echado-votos" class="votos"></ul>
+    <button type="button" class="boton principal" id="seguir"></button>
+  </div>
+</main>
+
+<main id="fin" class="pantalla centrada" hidden>
+  <div>
+    <h2 id="fin-titulo" tabindex="-1"></h2>
+    <p id="fin-texto"></p>
+    <dl class="revelar"><div><dt>La palabra</dt><dd id="fin-palabra"></dd></div><div><dt>La pista del impostor</dt><dd id="fin-pista"></dd></div></dl>
+    <ul id="fin-votos" class="votos"></ul>
+    <button type="button" class="boton principal" id="otra">Jugar otra</button>
+    <button type="button" class="boton-texto" id="a-la-sala">Volver a la sala</button>
+  </div>
+</main>
+
+<main id="falla" class="pantalla centrada" hidden>
+  <div><h2>No se pudieron cargar las palabras</h2><p id="falla-detalle"></p></div>
+</main>
+
+<dialog id="reglas">
+  <h2>Cómo se juega</h2>
+  <ol>
+    <li>Todos tienen la misma palabra menos el impostor, que tiene una pista.</li>
+    <li>Por turno, cada uno dice en voz alta una palabra relacionada. No vale decir la palabra ni repetir lo que ya se dijo.</li>
+    <li>Cuando terminan la vuelta, voten a quién echar. Nadie puede votarse.</li>
+    <li>Si hay empate se vota de nuevo entre los empatados. Si empatan otra vez, no sale nadie.</li>
+    <li>Gana el grupo si echa al impostor. Gana el impostor si llega a los últimos dos.</li>
+  </ol>
+  <form method="dialog"><button class="boton principal">Entendido</button></form>
+</dialog>
+
+<dialog id="confirmar-terminar">
+  <h2>¿Volver a la sala?</h2>
+  <p>Se corta esta partida para todos. En la sala pueden sacar a quien se haya ido y empezar otra.</p>
+  <form method="dialog" class="botonera">
+    <button class="boton" value="no">Seguir jugando</button>
+    <button class="boton principal" value="si">Volver a la sala</button>
+  </form>
+</dialog>
+
+<dialog id="dialogo-invitar">
+  <h2>Sumar gente</h2>
+  <div id="dialogo-invitacion"></div>
+  <form method="dialog"><button class="boton principal">Listo</button></form>
+</dialog>
+
+<dialog id="confirmar-salir">
+  <h2>¿Salir de la partida?</h2>
+  <p>El resto sigue jugando. Podés volver a entrar con el código.</p>
+  <form method="dialog" class="botonera">
+    <button class="boton" value="no">Seguir jugando</button>
+    <button class="boton principal" value="si">Salir</button>
+  </form>
+</dialog>
+
+<dialog id="dialogo-sacado">
+  <h2>Te sacaron de la partida</h2>
+  <p>Podés volver a entrar con el mismo código.</p>
+  <form method="dialog"><button class="boton principal">Entendido</button></form>
+</dialog>
+
+<p id="conexion" class="conexion" role="status" hidden>Sin conexión. Reconectando…</p>
+
+<script src="online.js"></script>
+<script src="comun.js"></script>
+<script src="impostor.js"></script>
+<script src="visitas.js"></script>
+</body>
+</html>

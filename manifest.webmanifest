@@ -1,7 +1,7 @@
 {
   "name": "Contrarreloj",
   "short_name": "Contrarreloj",
-  "description": "Juego uruguayo para adivinar palabras en equipo contra el reloj. 260 cartas de cultura general, tablero, dado y tiempo a elección. Gratis y sin registrarse.",
+  "description": "Dos juegos de palabras para jugar en grupo: Contrarreloj, por equipos y contra el tiempo, y El Impostor, cada uno con su celular. Gratis y sin registrarse.",
   "lang": "es-UY",
   "start_url": "/",
   "display": "standalone",

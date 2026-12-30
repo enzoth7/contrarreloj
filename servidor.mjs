@@ -18,12 +18,17 @@ let intentos = 10;
 // Solo se sirven estos archivos: nada más de la carpeta queda expuesto.
 const archivos = {
   '/': ['index.html', 'text/html'],
-  '/index.html': ['index.html', 'text/html'],
+  '/contrarreloj': ['contrarreloj.html', 'text/html'],
+  '/impostor': ['impostor.html', 'text/html'],
   '/estilos.css': ['estilos.css', 'text/css'],
   '/juego.js': ['juego.js', 'text/javascript'],
   '/online.js': ['online.js', 'text/javascript'],
+  '/comun.js': ['comun.js', 'text/javascript'],
   '/sala.js': ['sala.js', 'text/javascript'],
+  '/impostor.js': ['impostor.js', 'text/javascript'],
+  '/visitas.js': ['visitas.js', 'text/javascript'],
   '/cartas.json': ['cartas.json', 'application/json'],
+  '/impostor.json': ['impostor.json', 'application/json'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml'],
   '/icono-180.png': ['icono-180.png', 'image/png'],
   '/icono-192.png': ['icono-192.png', 'image/png'],

@@ -1,5 +1,6 @@
 'use strict';
 
+const JUEGO = { id: 'contrarreloj', nombre: 'Contrarreloj', parametro: 'sala' };
 const ALARMA = 5; // segundos finales con sirena y luces
 const CASILLAS = 35;
 const META = CASILLAS + 1;
@@ -10,8 +11,6 @@ const FICHAS = [
 const NOMBRES = ['Los Teros', 'Las Mulitas', 'Los Ñandúes', 'Los Carpinchos', 'Las Cotorras', 'Los Horneros'];
 const DADO = [0, 0, 1, 1, 2, 2];
 
-const $ = (id) => document.getElementById(id);
-const SVG = 'http://www.w3.org/2000/svg';
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const angosto = matchMedia('(max-width: 820px)');
 const colorDe = (pos) => (pos % 2 ? 'amarilla' : 'azul');
@@ -19,15 +18,10 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 /* ---------- Estado, guardado en este dispositivo ---------- */
 
-function leer(clave, porDefecto) {
-  try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; } catch { return porDefecto; }
-}
 function guardar() {
   if (enLinea()) { compartir(); return; }
-  try {
-    localStorage.setItem('contrarreloj.partida', JSON.stringify(e));
-    localStorage.setItem('contrarreloj.usadas', JSON.stringify(usadas));
-  } catch { /* sin almacenamiento se juega igual, solo no se recuerda la partida */ }
+  anotar('contrarreloj.partida', e);
+  anotar('contrarreloj.usadas', usadas);
 }
 
 const nueva = () => ({
@@ -113,13 +107,6 @@ const sonar = {
 
 /* ---------- Pantallas ---------- */
 
-function mostrar(id, foco) {
-  if (!$(id).hidden && document.querySelectorAll('main:not([hidden])').length === 1) return;
-  document.querySelectorAll('main').forEach((m) => { m.hidden = m.id !== id; });
-  scrollTo(0, 0);
-  if (foco) $(foco).focus({ preventScroll: true });
-}
-
 function ir(fase) {
   e.fase = fase;
   guardar();
@@ -131,12 +118,6 @@ function pintar() {
   ({ inicio: pintarInicio, sala: pintarSala, mesa: pintarMesa, previa: pintarPrevia, jugando: pintarTurno, resultado: pintarResultado, fin: pintarFin })[e.fase]();
 }
 
-function svg(tag, atributos = {}, ...hijos) {
-  const el = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(atributos)) el.setAttribute(k, v);
-  el.append(...hijos);
-  return el;
-}
 const CUERPO = 'M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z';
 function fichaMini(eq) {
   return svg('svg', { viewBox: '-16 -34 32 48', class: 'ficha-mini', 'aria-hidden': 'true' },

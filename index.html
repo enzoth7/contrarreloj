@@ -2,301 +2,67 @@
 <html lang="es-UY">
 <head>
 <meta charset="utf-8">
+<script>
+  // Links de invitación: ?sala= es de Contrarreloj y ?impostor= del Impostor. En la web lo resuelve vercel.json antes de cargar.
+  {
+    const p = new URLSearchParams(location.search);
+    if (p.has('sala')) location.replace('/contrarreloj?sala=' + encodeURIComponent(p.get('sala')));
+    else if (p.has('impostor')) location.replace('/impostor?sala=' + encodeURIComponent(p.get('impostor')));
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Contrarreloj: juego de palabras por equipos, online y gratis</title>
-<meta name="description" content="Juego uruguayo para adivinar palabras en equipo contra el reloj. 260 cartas de cultura general, tablero, dado y tiempo a elección. Gratis y sin registrarse.">
+<title>Juegos para jugar en grupo con el celular: Contrarreloj y El Impostor</title>
+<meta name="description" content="Dos juegos de palabras para jugar con amigos o en familia: Contrarreloj, por equipos y contra el tiempo, y El Impostor, cada uno con su celular. Gratis y sin registrarse.">
 <link rel="canonical" href="https://juegocontrarreloj.vercel.app/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contrarreloj">
 <meta property="og:locale" content="es_UY">
 <meta property="og:url" content="https://juegocontrarreloj.vercel.app/">
-<meta property="og:title" content="Contrarreloj: juego de palabras por equipos, online y gratis">
-<meta property="og:description" content="Juego uruguayo para adivinar palabras en equipo contra el reloj. 260 cartas de cultura general, tablero, dado y tiempo a elección. Gratis y sin registrarse.">
-<meta property="og:image" content="https://juegocontrarreloj.vercel.app/compartir.png">
+<meta property="og:title" content="Juegos para jugar en grupo con el celular: Contrarreloj y El Impostor">
+<meta property="og:description" content="Dos juegos de palabras para jugar con amigos o en familia. Gratis y sin registrarse.">
+<meta property="og:image" content="https://juegocontrarreloj.vercel.app/compartir-juegos.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Contrarreloj, juego de palabras por equipos, con una carta de cinco palabras">
+<meta property="og:image:alt" content="Contrarreloj y El Impostor, dos juegos para jugar en grupo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://juegocontrarreloj.vercel.app/compartir.png">
+<meta name="twitter:image" content="https://juegocontrarreloj.vercel.app/compartir-juegos.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icono-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="estilos.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://juegocontrarreloj.vercel.app/#website","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","alternateName":["Juego Contrarreloj","Contrarreloj online"],"inLanguage":"es-UY"},{"@type":["WebApplication","Game"],"@id":"https://juegocontrarreloj.vercel.app/#juego","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","description":"Juego uruguayo para adivinar palabras en equipo contra el reloj. 260 cartas de cultura general, tablero, dado y tiempo a elección. Gratis y sin registrarse.","inLanguage":"es-UY","image":"https://juegocontrarreloj.vercel.app/compartir.png","applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Requiere JavaScript","isAccessibleForFree":true,"genre":["Juego de palabras","Juego de cultura general","Juego de mesa"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":4},"offers":{"@type":"Offer","price":"0","priceCurrency":"UYU"},"isPartOf":{"@id":"https://juegocontrarreloj.vercel.app/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://juegocontrarreloj.vercel.app/#website","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","alternateName":["Juego Contrarreloj","Contrarreloj online"],"inLanguage":"es-UY"},{"@type":"CollectionPage","@id":"https://juegocontrarreloj.vercel.app/#juegos","url":"https://juegocontrarreloj.vercel.app/","name":"Juegos para jugar en grupo con el celular","inLanguage":"es-UY","isPartOf":{"@id":"https://juegocontrarreloj.vercel.app/#website"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"Contrarreloj","url":"https://juegocontrarreloj.vercel.app/contrarreloj"},{"@type":"ListItem","position":2,"name":"El Impostor","url":"https://juegocontrarreloj.vercel.app/impostor"}]}}]}</script>
 </head>
 <body>
-
-<main id="inicio" class="pantalla inicio">
-  <script>
-    // Con una partida empezada, no mostrar el inicio mientras cargan las cartas.
-    try { if (location.search.includes('sala=') || localStorage['contrarreloj.online'] || JSON.parse(localStorage['contrarreloj.partida']).fase !== 'inicio') document.getElementById('inicio').hidden = true; } catch {}
-  </script>
-  <h1>
-    <span class="titulo" aria-hidden="true"><span>C</span><span>O</span><span>N</span><span>T</span><span>R</span><span>A</span><span>R</span><span>R</span><span>E</span><span>L</span><span>O</span><span>J</span></span>
-    <span class="bajada"><span class="solo-lectores">Contrarreloj. </span>Juego de palabras por equipos, gratis y online</span>
-  </h1>
-  <form id="config" class="config">
-    <fieldset class="bloque">
-      <legend>Equipos</legend>
-      <ul id="lista-equipos" class="lista-equipos"></ul>
-      <button type="button" id="sumar-equipo" class="boton-texto">Sumar un equipo</button>
-    </fieldset>
-    <div class="bloque fila">
-      <label for="segundos-inicio">Segundos por turno</label>
-      <div class="paso" data-paso>
-        <button type="button" data-delta="-5" aria-label="Cinco segundos menos">−</button>
-        <input id="segundos-inicio" data-segundos type="number" inputmode="numeric" min="5" max="600" step="1">
-        <button type="button" data-delta="5" aria-label="Cinco segundos más">+</button>
-      </div>
-    </div>
-    <label class="bloque fila">
-      <span>Jugar con el dado <small>Resta 0, 1 o 2 aciertos en cada turno</small></span>
-      <input type="checkbox" id="usar-dado" class="llave">
-    </label>
-    <button class="boton principal" id="empezar">Jugar con esta pantalla</button>
-    <div class="online">
-      <h2>O cada uno con su celular</h2>
-      <div class="online-botones">
-        <button type="button" class="boton" id="crear">Crear partida</button>
-        <button type="button" class="boton" id="unirse">Unirse a la partida</button>
-      </div>
-    </div>
-  </form>
-
-  <div class="info">
-    <section>
-      <h2>Cómo se juega a Contrarreloj</h2>
-      <p>Contrarreloj es un juego para adivinar palabras en equipo. Una persona agarra la carta y describe cinco palabras sin decirlas; su equipo tiene que adivinarlas antes de que se acabe el tiempo.</p>
-      <ol>
-        <li>Tiren el dado: el 0, 1 o 2 que salga se resta de los aciertos del turno.</li>
-        <li>El color de la casilla define qué cara de la carta toca, la azul o la amarilla.</li>
-        <li>Describan las cinco palabras, en el orden que quieran, antes de que suene la alarma.</li>
-        <li>La ficha avanza una casilla por acierto. Gana el primer equipo que llega a la meta.</li>
-      </ol>
-    </section>
-    <section>
-      <h2>Cartas de cultura general con mirada uruguaya</h2>
-      <p>Son 260 cartas de dos caras, 2.600 palabras sin repetir: países, fechas, famosos, deportistas, músicos, historia, cine, lugares del Uruguay, comidas y dichos de acá. Esta es una de ellas:</p>
-      <div class="muestras"><ul class="muestra azul" aria-label="Cara azul"><li>25 de Agosto</li><li>Vértigo</li><li>Medialuna rellena</li><li>Guita</li><li>Margaret Thatcher</li></ul><ul class="muestra amarilla" aria-label="Cara amarilla"><li>Guantes</li><li>Agustín Casanova</li><li>René Favaloro</li><li>18 de Mayo</li><li>Fito Páez</li></ul></div>
-    </section>
-    <section>
-      <h2>Preguntas sobre el juego</h2>
-      <h3>¿Cuántas personas hacen falta para jugar?</h3>
-      <p>Cuatro como mínimo: dos equipos de dos. Pueden jugar hasta seis equipos, sin límite de personas por equipo.</p>
-      <h3>¿Hay que descargar algo o crear una cuenta?</h3>
-      <p>No. Contrarreloj se juega desde el navegador del celular, la tablet o la computadora, gratis y sin registrarse.</p>
-      <h3>¿Alcanza con un solo celular?</h3>
-      <p>Sí. Se juega con una sola pantalla que se va pasando: la agarra quien describe y su equipo no mira.</p>
-      <h3>¿Se puede jugar con varios celulares?</h3>
-      <p>Sí. Una persona crea la partida y comparte un código de 6 letras y números, un link o un QR. El resto entra con su nombre y elige equipo. Quien describe ve la carta, su equipo ve el reloj y los rivales controlan.</p>
-      <h3>¿Cuánto dura cada turno?</h3>
-      <p>Arranca en 30 segundos y se puede cambiar cuando quieran, desde 5 segundos hasta 10 minutos.</p>
-      <h3>¿Es el juego de mesa original?</h3>
-      <p>No. Es una versión digital independiente, inspirada en los juegos de mesa de describir palabras contra el reloj, con cartas propias. No tiene relación con las marcas que los venden.</p>
-      <p><a href="https://github.com/enzoth7/contrarreloj">Ver el código y las cartas en GitHub</a></p>
-    </section>
-  </div>
+<main class="pantalla portada">
+  <h1>¿A qué jugamos?</h1>
+  <nav class="juegos" aria-label="Elegir el juego">
+    <a class="ir-juego" href="/contrarreloj">
+      <svg viewBox="0 0 320 130" aria-hidden="true">
+        <path class="camino" d="M-10 92L56 84L126 58L196 84L266 58L330 74"/>
+        <circle class="casilla blanca" cx="56" cy="84" r="31"/><circle class="casilla amarilla" cx="126" cy="58" r="31"/><circle class="casilla blanca" cx="196" cy="84" r="31"/><circle class="casilla amarilla" cx="266" cy="58" r="31"/>
+        <path class="cuerpo" fill="#e5322d" transform="translate(126 66) scale(1.75)" d="M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z"/>
+        <path class="cuerpo" fill="#ffe14a" transform="translate(56 92) scale(1.75)" d="M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z"/>
+      </svg>
+      <span class="juego-nombre">Contrarreloj</span>
+      <span class="juego-que">Describí cinco palabras sin decirlas para que tu equipo las adivine antes de que suene la alarma.</span>
+      <span class="juego-datos">4 personas o más, por equipos. Con una sola pantalla o cada uno con su celular.</span>
+    </a>
+    <a class="ir-juego impostor" href="/impostor">
+      <svg viewBox="0 0 320 130" aria-hidden="true">
+        <g class="cuerpo" fill="#fff"><path transform="translate(42 94) scale(2.5)" d="M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z"/><path transform="translate(120 94) scale(2.5)" d="M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z"/><path transform="translate(198 94) scale(2.5)" d="M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z"/><path transform="translate(276 94) scale(2.5)" d="M-13 8C-13 2-6-6-4.500-15A8.500 8.500 0 1 1 4.500-15C6-6 13 2 13 8C13 13-13 13-13 8Z"/></g>
+        <path transform="translate(198 94) scale(2.5)" d="M-9.500-25.500Q0-22.500 9.500-25.500Q10.500-17.500 4.500-17.500Q1.500-17.500 0-20Q-1.500-17.500-4.500-17.500Q-10.500-17.500-9.500-25.500Z"/>
+        <g fill="#fff"><ellipse cx="188" cy="41" rx="5" ry="3.400"/><ellipse cx="208" cy="41" rx="5" ry="3.400"/></g>
+      </svg>
+      <span class="juego-nombre">El Impostor</span>
+      <span class="juego-que">Todos reciben la misma palabra menos uno, que solo tiene una pista. Descúbranlo antes de que queden dos.</span>
+      <span class="juego-datos">3 personas o más, cada una con su celular.</span>
+    </a>
+  </nav>
+  <p class="ayuda">Son gratis, no hay que descargar nada ni registrarse. Si te pasaron un código, elegí el juego y tocá Unirse a la partida.</p>
 </main>
-
-<main id="entrar" class="pantalla entrar" hidden>
-  <div>
-    <h2 id="entrar-titulo">Unirse a la partida</h2>
-    <form id="form-codigo" class="config" novalidate>
-      <div id="paso-codigo" class="config">
-        <label for="codigo">Código de 6 letras o números</label>
-        <input id="codigo" class="campo codigo-campo" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
-        <button class="boton principal" id="buscar">Buscar la partida</button>
-      </div>
-    </form>
-    <form id="form-nombre" novalidate>
-      <div id="paso-nombre" class="config" hidden>
-        <label for="nombre">Tu nombre</label>
-        <input id="nombre" class="campo" maxlength="16" autocomplete="given-name" enterkeyhint="done">
-        <fieldset>
-          <legend>Tu equipo</legend>
-          <ul id="elegir-equipo" class="elegir-equipo"></ul>
-        </fieldset>
-        <button class="boton principal">Entrar</button>
-      </div>
-    </form>
-    <p id="entrar-error" class="error" role="alert" hidden></p>
-    <button type="button" class="boton-texto" id="entrar-volver">Volver</button>
-  </div>
-</main>
-
-<main id="sala" class="pantalla sala" hidden>
-  <section id="sala-invitacion">
-    <div id="invitacion" class="invitacion">
-      <p>Entren con este código o escaneando el QR.</p>
-      <p id="codigo-sala" class="codigo-sala" role="img"></p>
-      <svg id="qr" class="qr" viewBox="0 0 37 37" role="img" aria-label="Código QR para entrar a la partida" shape-rendering="crispEdges"></svg>
-      <button type="button" class="boton" id="compartir">Compartir el link</button>
-    </div>
-  </section>
-  <section class="sala-gente">
-    <h2>Quiénes juegan</h2>
-    <ul id="sala-equipos" class="sala-equipos" aria-live="polite"></ul>
-    <button type="button" class="boton principal" id="sala-empezar">Empezar la partida</button>
-    <p id="sala-ayuda" class="ayuda"></p>
-    <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
-  </section>
-</main>
-
-<main id="mesa" class="pantalla mesa" hidden>
-  <div class="tablero-marco"><svg id="tablero" role="group" aria-label="Tablero"></svg></div>
-  <aside class="panel">
-    <section class="turno-actual" id="turno-actual">
-      <h2 id="nombre-turno" tabindex="-1"></h2>
-      <p id="describe-turno" class="describe-turno" hidden></p>
-      <p id="detalle-turno" aria-live="polite"></p>
-      <div class="accion">
-        <div id="dado" class="dado" hidden></div>
-        <button class="boton principal" id="accion"></button>
-      </div>
-    </section>
-    <section>
-      <ol id="posiciones" class="posiciones"></ol>
-      <p class="ayuda">Arrastrá una ficha para moverla a mano. Tocá un equipo para darle el turno.</p>
-    </section>
-    <section class="ajustes">
-      <div id="mesa-online" class="botonera" hidden>
-        <button type="button" class="boton-texto" id="invitar"></button>
-        <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
-      </div>
-      <div class="fila">
-        <label for="segundos-mesa">Segundos por turno</label>
-        <div class="paso" data-paso>
-          <button type="button" data-delta="-5" aria-label="Cinco segundos menos">−</button>
-          <input id="segundos-mesa" data-segundos type="number" inputmode="numeric" min="5" max="600" step="1">
-          <button type="button" data-delta="5" aria-label="Cinco segundos más">+</button>
-        </div>
-      </div>
-      <label class="fila"><span>Sonido</span><input type="checkbox" id="sonido" class="llave"></label>
-      <p id="quedan" class="ayuda"></p>
-      <div class="botonera">
-        <button type="button" class="boton-texto" id="ver-reglas">Reglas</button>
-        <button type="button" class="boton-texto" id="nueva">Partida nueva</button>
-      </div>
-    </section>
-  </aside>
-</main>
-
-<main id="previa" class="pantalla centrada" hidden>
-  <div>
-    <h2 id="previa-equipo" tabindex="-1"></h2>
-    <p id="previa-quien"></p>
-    <p id="previa-datos"></p>
-    <button class="boton principal" id="dar-vuelta">Dar vuelta la carta</button>
-    <button class="boton" id="describo-yo" hidden>Mejor describo yo</button>
-    <button class="boton-texto" id="volver">Volver al tablero</button>
-  </div>
-</main>
-
-<main id="juego" class="pantalla juego" hidden>
-  <header>
-    <output id="reloj" class="reloj" aria-live="off"></output>
-    <span id="juego-equipo" class="juego-equipo"></span>
-    <button class="boton" id="pausa">Pausar</button>
-  </header>
-  <div class="carta">
-    <div class="nivel" id="nivel"></div>
-    <ul id="palabras" class="palabras"></ul>
-    <div id="adivina" class="adivina" hidden>
-      <p id="adivina-quien"></p>
-      <p id="adivina-van" class="adivina-van" aria-live="polite"></p>
-    </div>
-    <p class="tapa" id="tapa" hidden>En pausa</p>
-  </div>
-  <footer>
-    <button class="boton" id="falta">Dijo la palabra</button>
-    <button class="boton" id="terminar">Terminar turno</button>
-  </footer>
-</main>
-
-<main id="resultado" class="pantalla resultado" hidden>
-  <div>
-    <h2 id="resultado-titulo" tabindex="-1"></h2>
-    <p id="resultado-ayuda">Si marcaste algo mal, tocá la palabra para corregirla.</p>
-    <ul id="resultado-palabras" class="palabras"></ul>
-    <p id="cuenta" class="cuenta" aria-live="polite"></p>
-    <button class="boton principal" id="avanzar"></button>
-  </div>
-</main>
-
-<main id="fin" class="pantalla centrada" hidden>
-  <div>
-    <div id="fin-ficha"></div>
-    <h2 id="fin-titulo" tabindex="-1"></h2>
-    <ol id="fin-posiciones" class="posiciones"></ol>
-    <button class="boton principal" id="revancha">Jugar la revancha</button>
-    <button class="boton-texto" id="corregir">Volver al tablero</button>
-  </div>
-</main>
-
-<main id="falla" class="pantalla centrada" hidden>
-  <div><h2>No se pudieron cargar las cartas</h2><p id="falla-detalle"></p></div>
-</main>
-
-<dialog id="reglas">
-  <h2>Cómo se juega</h2>
-  <ol>
-    <li>Cada equipo elige quién describe. Esa persona va rotando en cada turno.</li>
-    <li>Tirá el dado: lo que salga se resta de los aciertos del turno.</li>
-    <li>El color de la casilla donde está la ficha define qué cara de la carta te toca.</li>
-    <li>Describí las cinco palabras en el orden que quieras. Tocá cada una cuando tu equipo la adivine.</li>
-    <li>No se puede decir la palabra ni una parte, derivados, rimas, traducciones o letras, ni señalar cosas. Cantar y hacer gestos vale.</li>
-    <li>Si quien describe dice la palabra, el turno se corta y la ficha retrocede una casilla.</li>
-    <li>Gana el primer equipo que llega a la meta.</li>
-  </ol>
-  <form method="dialog"><button class="boton principal">Entendido</button></form>
-</dialog>
-
-<dialog id="confirmar-nueva">
-  <h2>¿Empezar una partida nueva?</h2>
-  <p>Se pierden las posiciones de esta partida. Las cartas que ya salieron no se repiten.</p>
-  <form method="dialog" class="botonera">
-    <button class="boton" value="no">Seguir jugando</button>
-    <button class="boton principal" value="si">Partida nueva</button>
-  </form>
-</dialog>
-
-<dialog id="dialogo-invitar">
-  <h2>Sumar gente</h2>
-  <div id="dialogo-invitacion"></div>
-  <form method="dialog"><button class="boton principal">Listo</button></form>
-</dialog>
-
-<dialog id="confirmar-salir">
-  <h2>¿Salir de la partida?</h2>
-  <p>El resto sigue jugando. Podés volver a entrar con el código.</p>
-  <form method="dialog" class="botonera">
-    <button class="boton" value="no">Seguir jugando</button>
-    <button class="boton principal" value="si">Salir</button>
-  </form>
-</dialog>
-
-<p id="conexion" class="conexion" role="status" hidden>Sin conexión. Reconectando…</p>
-
-<script src="online.js"></script>
-<script src="sala.js"></script>
-<script src="juego.js"></script>
-<script>
-  // Visitas con Vercel Analytics, solo en la web publicada. El código de la partida no se manda.
-  if (location.protocol === 'https:') {
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    window.va('beforeSend', (evento) => {
-      const url = new URL(evento.url);
-      url.searchParams.delete('sala');
-      return { ...evento, url: url.toString() };
-    });
-    const medicion = document.createElement('script');
-    medicion.src = '/_vercel/insights/script.js';
-    medicion.defer = true;
-    document.head.append(medicion);
-  }
-</script>
+<script src="visitas.js"></script>
 </body>
 </html>

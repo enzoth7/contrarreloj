@@ -11,8 +11,8 @@ const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin O, 0, I, 1 ni L, que se
 const alAzar = (largo) => Array.from(crypto.getRandomValues(new Uint32Array(largo)), (n) => LETRAS[n % LETRAS.length]).join('');
 const limpiarCodigo = (texto) => [...texto.toUpperCase()].filter((l) => LETRAS.includes(l)).join('').slice(0, 6);
 
-function abrirCanal(codigo, { alEntrar, alMensaje, alCortarse }) {
-  const tema = `realtime:contrarreloj-${codigo}`;
+function abrirCanal(nombre, { alEntrar, alMensaje, alCortarse }) {
+  const tema = `realtime:${nombre}`;
   let ws; let n = 0; let latido; let sinRespuesta = false; let espera = 500; let reintento; let cerrado = false; let adentro = false;
 
   const mandar = (topic, event, payload) => {

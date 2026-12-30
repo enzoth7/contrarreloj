@@ -128,8 +128,8 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.35rem; 
 .conexion { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: 92vw; padding: 10px 20px; border-radius: 999px; background: var(--negro); color: var(--blanco); font-weight: 600; }
 
 /* Debajo del inicio: qué es el juego, para quien llega sin conocerlo */
-.inicio { grid-template-rows: minmax(calc(100dvh - 90px), auto) auto; }
-.info { grid-column: 1 / -1; display: grid; gap: clamp(44px, 6vw, 76px); padding-block: 36px 48px; border-top: 3px solid var(--negro); }
+.inicio { grid-template-rows: auto minmax(calc(100dvh - 200px), auto) auto; row-gap: 20px; }
+.info { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 6vw, 76px); padding-block: 36px 48px; border-top: 3px solid var(--negro); }
 .info section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: clamp(32px, 6vw, 96px); }
 .info section > * { grid-column: 2; max-width: 68ch; }
 .info section > h2 { grid-column: 1; grid-row: 1 / span 12; }
@@ -143,6 +143,60 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.35rem; 
 .muestra { display: grid; gap: 8px; padding: 14px; border: 3px solid var(--negro); border-radius: 14px; background: var(--celeste); }
 .muestra.amarilla { background: var(--naranja); }
 .muestra li { padding: 8px 14px; border: 2px solid var(--negro); border-radius: 8px; background: var(--blanco); font-size: 1.2rem; font-weight: 700; font-stretch: 75%; }
+
+/* Portada: elegir el juego */
+.portada { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(16px, 3vh, 32px); max-width: 1240px; margin: 0 auto; }
+.portada h1 { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; font-weight: 700; font-stretch: 75%; }
+.juegos { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto auto auto; column-gap: clamp(14px, 2vw, 28px); max-height: 700px; }
+.ir-juego {
+  min-width: 0; padding: clamp(18px, 3vw, 40px); display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 10px;
+  border: 3px solid var(--negro); border-radius: 18px; background: var(--celeste); color: var(--negro); text-decoration: none;
+}
+.ir-juego.impostor { background: var(--naranja); }
+.ir-juego svg { width: 100%; height: 100%; max-height: 42vh; min-height: 90px; align-self: center; overflow: visible; transition: translate .15s; }
+.ir-juego:hover svg { translate: 0 -8px; }
+.ir-juego:hover .juego-nombre { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.ir-juego:active { box-shadow: inset 0 0 0 3px var(--negro); }
+.casilla.blanca { fill: var(--blanco); }
+.juego-nombre { font-size: clamp(2.3rem, 5.4vw, 4.4rem); line-height: 1; font-weight: 700; font-stretch: 75%; }
+.juego-que { font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.25; font-weight: 600; max-width: 34ch; }
+.juego-datos { max-width: 40ch; }
+.otro-juego { grid-column: 1 / -1; justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: inherit; text-underline-offset: 4px; }
+
+/* El Impostor. La carta se ve igual desde afuera para todos: ni el color ni el tamaño delatan a nadie. */
+.titulo-cartas { grid-template-columns: repeat(4, 1fr); max-width: 560px; margin-inline: auto; }
+.titulo-cartas > span:nth-child(n) { aspect-ratio: 3 / 4; border-radius: 14px; background: var(--naranja); font-size: clamp(3rem, 8vw, 6.4rem); }
+.titulo-cartas > span:nth-child(2n) { translate: 0 5%; }
+.titulo-cartas > span:nth-child(7) { background: var(--celeste); rotate: 7deg; }
+.titulo-cartas > span::after { display: none; }
+.sala-lista li { min-height: 56px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--linea); font-size: 1.25rem; font-weight: 600; }
+.sala-lista li:last-child { border-bottom: 1px solid var(--linea); }
+.sala-lista .nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sala-lista .boton-texto { font-size: 1.05rem; font-weight: 400; padding-inline: 10px; }
+.ronda { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; max-width: 1140px; margin: 0 auto; }
+.ronda-carta, .ronda-gente { display: grid; gap: 18px; }
+.secreta {
+  width: 100%; min-height: clamp(210px, 36vh, 380px); padding: 20px; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center;
+  border: 3px solid var(--negro); border-radius: 18px; background: var(--naranja); color: var(--negro); font-size: 1.2rem; font-weight: 600; user-select: none; -webkit-user-select: none;
+}
+.secreta.abierta { background: var(--blanco); animation: dar-vuelta .22s ease-out; }
+@keyframes dar-vuelta { from { transform: rotateY(80deg); } }
+.secreta .secreto { font-size: clamp(2.6rem, 11vw, 4.6rem); line-height: 1; font-weight: 700; font-stretch: 75%; overflow-wrap: anywhere; text-wrap: balance; }
+.secreta .invitar-a-ver { font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.1; font-weight: 700; font-stretch: 75%; max-width: 12ch; }
+.aviso { font-size: 1.2rem; font-weight: 600; }
+.orden { list-style: decimal; padding-left: 1.5em; font-size: 1.25rem; }
+.orden li { padding: 7px 0; overflow-wrap: anywhere; }
+.orden .afuera { list-style: none; color: var(--gris); }
+.orden .afuera .nombre { text-decoration: line-through; margin-right: 10px; }
+.votos { display: grid; gap: 4px; font-size: 1.15rem; }
+.revelar { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--negro); border-radius: 18px; background: var(--blanco); }
+.revelar div { padding: 16px; min-width: 0; }
+.revelar div + div { border-left: 3px solid var(--negro); }
+.revelar dt { font-size: 1.05rem; }
+.revelar dd { margin: 4px 0 0; font-size: clamp(1.6rem, 6vw, 2.4rem); line-height: 1.05; font-weight: 700; font-stretch: 75%; overflow-wrap: anywhere; }
+#fin[data-gano="grupo"] { background: var(--celeste); }
+#fin[data-gano="impostor"] { background: var(--naranja); }
+.muestra li small { color: inherit; font-size: 1rem; font-weight: 400; font-stretch: 87.5%; }
 
 /* Mesa */
 .mesa { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; align-items: center; }
@@ -248,11 +302,24 @@ dialog form { margin-top: 22px; }
   .inicio { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 34px; align-content: start; max-width: 520px; }
   .info section { display: block; }
   .sala { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .ronda { grid-template-columns: minmax(0, 1fr); align-content: start; max-width: 520px; }
+  .titulo-cartas { max-width: 300px; }
+  .titulo-cartas > span:nth-child(n) { font-size: clamp(3rem, 15vw, 4.4rem); }
   .titulo span { font-size: clamp(1.9rem, 10.5vw, 3.6rem); }
   .mesa { grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; max-width: 620px; margin: 0 auto; }
   .panel { display: contents; }
   .turno-actual { order: -1; }
   #tablero { max-height: none; }
+}
+@media (max-width: 620px) {
+  .juegos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 14px; max-height: none; }
+  .ir-juego { grid-row: auto; grid-template-rows: auto; gap: 5px; padding: 12px 18px 14px; }
+  .ir-juego svg { height: 116px; }
+  .revelar { grid-template-columns: minmax(0, 1fr); }
+  .revelar div { padding: 12px 16px; }
+  .revelar div + div { border-left: 0; border-top: 3px solid var(--negro); }
+  .juego-que { font-size: 1.08rem; }
+  .juego-datos { font-size: 1rem; }
 }
 /* Celular acostado: se achica todo para que entren las cinco palabras */
 @media (max-height: 480px) {
