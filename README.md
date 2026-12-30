@@ -42,6 +42,8 @@ Es un sitio estático, sin compilación ni dependencias. Al importar el reposito
 - Build Command, Output Directory e Install Command: vacíos
 - Sin variables de entorno
 
+Las visitas se cuentan con Vercel Analytics, sin cookies y sin mandar el código de la partida. Solo funciona en la web publicada: jugando en la computadora no se mide nada. Se activa en la pestaña Analytics del proyecto.
+
 Si cambia el dominio, hay que actualizarlo en `index.html`, `robots.txt` y `sitemap.xml`.
 
 ## Cambiar las cartas

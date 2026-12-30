@@ -283,5 +283,20 @@
 <script src="online.js"></script>
 <script src="sala.js"></script>
 <script src="juego.js"></script>
+<script>
+  // Visitas con Vercel Analytics, solo en la web publicada. El código de la partida no se manda.
+  if (location.protocol === 'https:') {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', (evento) => {
+      const url = new URL(evento.url);
+      url.searchParams.delete('sala');
+      return { ...evento, url: url.toString() };
+    });
+    const medicion = document.createElement('script');
+    medicion.src = '/_vercel/insights/script.js';
+    medicion.defer = true;
+    document.head.append(medicion);
+  }
+</script>
 </body>
 </html>
