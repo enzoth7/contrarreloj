@@ -81,6 +81,52 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.35rem; 
 .lista-equipos button:hover { background: var(--suave); }
 .ficha-mini { flex: none; width: 26px; height: 34px; }
 
+/* Partida online: elegir, entrar y sala de espera */
+.online { display: grid; gap: 12px; padding-top: 22px; border-top: 1px solid var(--linea); }
+.online h2 { font-size: 1.35rem; font-stretch: inherit; }
+.online-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.online-botones .boton { min-height: 56px; padding-inline: 10px; font-size: 1.15rem; }
+.entrar { display: grid; justify-items: center; align-items: center; }
+.entrar > div { width: min(100%, 440px); display: grid; gap: 22px; }
+.entrar .config { gap: 12px; }
+.entrar label[for], .entrar legend { font-weight: 700; font-size: 1.2rem; }
+.entrar .boton.principal { margin-top: 12px; }
+.entrar .boton-texto { justify-self: start; }
+.campo { width: 100%; height: 60px; padding: 0 16px; border: 2px solid var(--gris); border-radius: 10px; background: none; font-size: 1.4rem; }
+.campo:focus { border-color: var(--negro); outline: 3px solid var(--celeste); outline-offset: 0; }
+.codigo-campo { height: 84px; font-size: 3rem; font-weight: 700; font-stretch: 75%; letter-spacing: .18em; text-align: center; text-transform: uppercase; }
+.entrar fieldset { margin-top: 12px; }
+.elegir-equipo { display: grid; gap: 8px; }
+.elegir-equipo label { min-height: 56px; padding: 6px 14px; display: flex; align-items: center; gap: 12px; border: 2px solid var(--linea); border-radius: 10px; font-size: 1.25rem; cursor: pointer; }
+.elegir-equipo label:has(:checked) { border-color: var(--negro); box-shadow: inset 0 0 0 1px var(--negro); font-weight: 700; }
+.elegir-equipo label:has(:focus-visible) { outline: 3px solid var(--celeste); outline-offset: 2px; }
+.elegir-equipo input { width: 22px; height: 22px; margin: 0; accent-color: #000; }
+.elegir-equipo .donde { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: var(--gris); font-size: 1rem; font-weight: 400; }
+.error { padding-left: 34px; position: relative; font-weight: 600; color: var(--alerta); }
+.error::before { content: "!"; position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--alerta); color: #fff; display: grid; place-items: center; line-height: 1; }
+.sala { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; max-width: 1080px; margin: 0 auto; }
+.sala h2 { font-size: 2.2rem; }
+.invitacion { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.codigo-sala { width: min(100%, 460px); display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; }
+.codigo-sala span { aspect-ratio: 1; display: grid; place-items: center; border: 3px solid var(--negro); border-radius: 50%; background: var(--celeste); font-size: clamp(1.9rem, 5.5vw, 2.6rem); font-weight: 700; font-stretch: 75%; line-height: 1; padding-top: .08em; }
+.codigo-sala span:nth-child(even) { background: var(--naranja); }
+.qr { width: min(60vw, 230px); }
+.sala-gente { display: grid; gap: 16px; }
+.sala-equipos li { padding: 10px 0; border-top: 1px solid var(--linea); }
+.sala-equipos li:last-child { border-bottom: 1px solid var(--linea); }
+.sala-equipos div { min-height: 44px; display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; }
+.sala-equipos .nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sala-equipos .boton-texto { font-size: 1.05rem; font-weight: 400; }
+.sala-equipos p { padding-left: 38px; overflow-wrap: anywhere; }
+.sala-gente > .boton-texto { justify-self: start; }
+.describe-turno { font-size: 1.35rem; font-weight: 600; }
+.adivina { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 20px; text-align: center; font-size: 1.6rem; font-weight: 600; }
+.adivina-van { font-size: clamp(5rem, 24vw, 11rem); line-height: .95; font-weight: 700; font-stretch: 75%; }
+.alarma .adivina { inset: auto; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: 90%; padding: 26px 40px; border: 3px solid var(--negro); border-radius: 18px; background: var(--blanco); }
+.juego[data-rol="adivina"] footer, .juego[data-rol="controla"] footer, .juego[data-rol="adivina"] #pausa, .juego[data-rol="controla"] #pausa { display: none; }
+.juego[data-rol="adivina"], .juego[data-rol="controla"] { grid-template-rows: auto minmax(0, 1fr); }
+.conexion { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: 92vw; padding: 10px 20px; border-radius: 999px; background: var(--negro); color: var(--blanco); font-weight: 600; }
+
 /* Debajo del inicio: qué es el juego, para quien llega sin conocerlo */
 .inicio { grid-template-rows: minmax(calc(100dvh - 90px), auto) auto; }
 .info { grid-column: 1 / -1; display: grid; gap: clamp(44px, 6vw, 76px); padding-block: 36px 48px; border-top: 3px solid var(--negro); }
@@ -160,6 +206,7 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.35rem; 
   background: var(--blanco); color: #000; font-size: clamp(1.35rem, min(4.8vh, 9.6vw), 2.9rem); line-height: 1.02; font-weight: 700; font-stretch: 75%;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; text-wrap: balance;
 }
+.palabras button:disabled { cursor: default; opacity: 1; }
 .palabras button.larga { font-size: clamp(1.15rem, min(3.5vh, 7vw), 2.9rem); }
 .palabras button::after { content: ""; flex: none; width: .95em; height: .95em; border: 3px solid currentColor; border-radius: 50%; }
 .palabras button[aria-pressed="true"] { background: #000; color: var(--blanco); }
@@ -200,6 +247,7 @@ dialog form { margin-top: 22px; }
   .pantalla:not(.juego) { padding: 16px; }
   .inicio { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 34px; align-content: start; max-width: 520px; }
   .info section { display: block; }
+  .sala { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .titulo span { font-size: clamp(1.9rem, 10.5vw, 3.6rem); }
   .mesa { grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; max-width: 620px; margin: 0 auto; }
   .panel { display: contents; }

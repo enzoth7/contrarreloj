@@ -21,6 +21,8 @@ const archivos = {
   '/index.html': ['index.html', 'text/html'],
   '/estilos.css': ['estilos.css', 'text/css'],
   '/juego.js': ['juego.js', 'text/javascript'],
+  '/online.js': ['online.js', 'text/javascript'],
+  '/sala.js': ['sala.js', 'text/javascript'],
   '/cartas.json': ['cartas.json', 'application/json'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml'],
   '/icono-180.png': ['icono-180.png', 'image/png'],

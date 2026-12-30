@@ -23,6 +23,7 @@ function leer(clave, porDefecto) {
   try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; } catch { return porDefecto; }
 }
 function guardar() {
+  if (enLinea()) { compartir(); return; }
   try {
     localStorage.setItem('contrarreloj.partida', JSON.stringify(e));
     localStorage.setItem('contrarreloj.usadas', JSON.stringify(usadas));
@@ -113,6 +114,7 @@ const sonar = {
 /* ---------- Pantallas ---------- */
 
 function mostrar(id, foco) {
+  if (!$(id).hidden && document.querySelectorAll('main:not([hidden])').length === 1) return;
   document.querySelectorAll('main').forEach((m) => { m.hidden = m.id !== id; });
   scrollTo(0, 0);
   if (foco) $(foco).focus({ preventScroll: true });
@@ -126,7 +128,7 @@ function ir(fase) {
 
 function pintar() {
   document.body.dataset.cara = e.carta?.cara || colorDe(equipo().pos);
-  ({ inicio: pintarInicio, mesa: pintarMesa, previa: pintarPrevia, jugando: pintarTurno, resultado: pintarResultado, fin: pintarFin })[e.fase]();
+  ({ inicio: pintarInicio, sala: pintarSala, mesa: pintarMesa, previa: pintarPrevia, jugando: pintarTurno, resultado: pintarResultado, fin: pintarFin })[e.fase]();
 }
 
 function svg(tag, atributos = {}, ...hijos) {
@@ -287,7 +289,7 @@ function ubicarFichas() {
     const juntos = pos.flatMap((p, j) => (p === pos[i] ? [j] : []));
     const { x, y } = lugar(pos[i], juntos.indexOf(i), juntos.length);
     g.style.transform = `translate(${x}px, ${y}px)`;
-    g.classList.toggle('en-turno', i === e.turno);
+    g.classList.toggle('en-turno', i === (posVisible?.i ?? e.turno));
     g.setAttribute('aria-valuenow', pos[i]);
     g.setAttribute('aria-valuetext', donde(pos[i]));
     g.setAttribute('aria-label', `Ficha de ${e.equipos[i].nombre}`);
@@ -345,9 +347,11 @@ function pintarMesa() {
 }
 
 function pintarPanel() {
-  const cara = colorDe(equipo().pos);
+  // Mientras una ficha camina se sigue mostrando su equipo, aunque el turno ya haya pasado.
+  const visible = posVisible ? e.equipos[posVisible.i] : equipo();
+  const cara = colorDe(visible.pos);
   document.body.dataset.cara = cara;
-  $('nombre-turno').textContent = equipo().nombre;
+  $('nombre-turno').textContent = visible.nombre;
   const falta = e.usarDado && e.dado === null;
   $('dado').hidden = !e.usarDado || e.dado === null;
   $('dado').textContent = e.dado ?? '';
@@ -356,7 +360,13 @@ function pintarPanel() {
     ? `Le toca la cara ${cara} de la carta.`
     : e.dado === 0 ? 'Salió 0: no se descuenta nada.' : `Salió ${e.dado}: se ${e.dado === 1 ? 'descuenta un acierto' : 'descuentan dos aciertos'}.`;
   $('accion').textContent = falta ? 'Tirar el dado' : 'Sacar una carta';
-  $('accion').disabled = Boolean(posVisible);
+  $('accion').disabled = Boolean(posVisible) || !esMiTurno();
+  if (!esMiTurno()) $('accion').textContent = falta ? 'Esperando el dado' : 'Esperando la carta';
+  const toca = enLinea() && !posVisible ? aQuienLeToca() : null;
+  $('describe-turno').hidden = !toca;
+  if (toca) $('describe-turno').textContent = toca.id === yo.id ? 'Te toca describir a vos.' : `Describe ${toca.nombre}.`;
+  $('mesa-online').hidden = !enLinea();
+  if (enLinea()) $('invitar').textContent = `Código ${sala.codigo}: invitar`;
   pintarPosiciones($('posiciones'), true);
   $('sonido').checked = e.sonido;
   $('quedan').textContent = `Sin repetir quedan ${sinSalir('azul').length} caras azules y ${sinSalir('amarilla').length} amarillas.`;
@@ -387,19 +397,24 @@ function pintarPosiciones(lista, tocable) {
 $('accion').addEventListener('click', () => {
   if (e.usarDado && e.dado === null) {
     e.dado = DADO[Math.floor(Math.random() * DADO.length)];
-    guardar(); pintarPanel(); sonar.paso();
-    $('dado').classList.remove('rodando'); void $('dado').offsetWidth; $('dado').classList.add('rodando');
+    guardar(); pintarPanel(); rodarDado();
     return;
   }
+  if (enLinea()) e.describe = (aQuienLeToca() || yo).id;
   ir('previa');
 });
+function rodarDado() {
+  sonar.paso();
+  $('dado').classList.remove('rodando'); void $('dado').offsetWidth; $('dado').classList.add('rodando');
+}
 $('sonido').addEventListener('change', (ev) => { e.sonido = ev.target.checked; guardar(); sonar.acierto(); });
 $('ver-reglas').addEventListener('click', () => $('reglas').showModal());
 $('nueva').addEventListener('click', () => { $('confirmar-nueva').returnValue = 'no'; $('confirmar-nueva').showModal(); });
 $('confirmar-nueva').addEventListener('close', () => {
   if ($('confirmar-nueva').returnValue !== 'si') return;
   Object.assign(e, { dado: null, carta: null, turno: 0 });
-  ir('inicio');
+  if (enLinea()) e.equipos.forEach((eq) => { eq.pos = 0; });
+  ir(enLinea() ? 'sala' : 'inicio');
 });
 angosto.addEventListener('change', () => { if (e.fase === 'mesa') pintarTablero(); });
 
@@ -410,11 +425,21 @@ function pintarPrevia() {
   const partes = [`Tenés ${e.segundos} segundos para cinco palabras.`];
   if (e.usarDado && e.dado) partes.push(e.dado === 1 ? 'El dado te descuenta una.' : 'El dado te descuenta dos.');
   $('previa-datos').textContent = partes.join(' ');
+  const papel = rol();
+  $('previa-quien').textContent = {
+    solo: 'Que agarre la pantalla quien describe. Su equipo no puede mirar.',
+    describe: 'Describís vos. Que tu equipo no vea tu pantalla.',
+    adivina: `Describe ${nombreDescribe()} y vos adivinás.`,
+    controla: `Describe ${nombreDescribe()}. Vas a ver la carta para controlar que no diga las palabras.`,
+  }[papel];
+  $('previa-datos').hidden = papel === 'adivina' || papel === 'controla';
+  $('dar-vuelta').hidden = papel === 'adivina' || papel === 'controla';
+  $('describo-yo').hidden = papel !== 'adivina';
   mostrar('previa', 'previa-equipo');
 }
 $('volver').addEventListener('click', () => ir('mesa'));
 $('dar-vuelta').addEventListener('click', () => {
-  Object.assign(e, { carta: sacarCarta(colorDe(equipo().pos)), marcas: Array(5).fill(false), falta: false });
+  Object.assign(e, { carta: sacarCarta(colorDe(equipo().pos)), marcas: Array(5).fill(false), falta: false, pausa: false });
   sonar.paso();
   ir('jugando');
   arrancarReloj();
@@ -438,18 +463,35 @@ function botonesPalabras(lista, alTocar) {
 }
 
 function pintarTurno() {
-  $('juego-equipo').textContent = equipo().nombre;
+  const papel = rol();
+  $('juego').dataset.rol = papel;
+  $('juego-equipo').textContent = papel === 'controla' ? `Controlá a ${nombreDescribe()}` : equipo().nombre;
   $('juego').classList.remove('alarma', 'pausado');
   $('tapa').hidden = true; $('pausa').textContent = 'Pausar';
-  botonesPalabras($('palabras'), () => { if (e.marcas.every(Boolean)) cerrarTurno(); });
+  pintarCarta();
   mostrar('juego');
+}
+// Quien adivina no recibe las palabras en su pantalla, solo cuántas van.
+function pintarCarta() {
+  const papel = $('juego').dataset.rol;
+  $('adivina').hidden = papel !== 'adivina';
+  $('palabras').hidden = papel === 'adivina';
+  if (papel === 'adivina') {
+    $('palabras').replaceChildren();
+    $('adivina-van').textContent = `${e.marcas.filter(Boolean).length} de 5`;
+    $('adivina-quien').textContent = `Escuchá a ${nombreDescribe()}`;
+    return;
+  }
+  botonesPalabras($('palabras'), () => { if (e.marcas.every(Boolean)) cerrarTurno(); });
+  if (papel === 'controla') $('palabras').querySelectorAll('button').forEach((b) => { b.disabled = true; });
 }
 
 let reloj = null; // { fin, resta, cuadro, ultimo }
 let pantallaPrendida = null;
-function arrancarReloj() {
-  reloj = { total: e.segundos * 1000, fin: performance.now() + e.segundos * 1000, ultimo: null };
-  navigator.wakeLock?.request('screen').then((w) => { pantallaPrendida = w; }).catch(() => {});
+function arrancarReloj(resta = e.segundos * 1000) {
+  if (reloj) frenar();
+  reloj = { total: e.segundos * 1000, fin: performance.now() + resta, ultimo: null };
+  if (!enLinea()) navigator.wakeLock?.request('screen').then((w) => { pantallaPrendida = w; }).catch(() => {});
   latir();
 }
 function latir() {
@@ -462,7 +504,14 @@ function latir() {
     if (seg <= ALARMA && seg > 0) sonar.alarma(seg);
   }
   $('nivel').style.transform = `scaleY(${resta / reloj.total})`;
-  if (resta <= 0) { cerrarTurno(); sonar.final(); return; }
+  if (resta <= 0) {
+    const papel = rol();
+    if (papel === 'solo' || papel === 'describe') { cerrarTurno(); sonar.final(); return; }
+    // El turno lo cierra quien describe. Si se quedó sin conexión, lo cierra otro.
+    const este = reloj;
+    setTimeout(() => { if (reloj === este && e.fase === 'jugando') cerrarTurno(); }, 2500);
+    return;
+  }
   // El temporizador respalda al cuadro de animación, que se frena si la pestaña queda oculta.
   reloj.cuadro = requestAnimationFrame(latir);
   clearTimeout(reloj.respaldo);
@@ -475,9 +524,15 @@ function frenar() {
 }
 $('pausa').addEventListener('click', () => {
   if (!reloj) return;
-  if (reloj.pausado === undefined) {
+  ponerPausa(reloj.pausado === undefined);
+  e.pausa = reloj.pausado !== undefined;
+  guardar();
+});
+function ponerPausa(pausar, resta) {
+  if (pausar === (reloj.pausado !== undefined)) return;
+  if (pausar) {
     frenar();
-    reloj.pausado = reloj.fin - performance.now();
+    reloj.pausado = resta ?? reloj.fin - performance.now();
     $('juego').classList.add('pausado');
     $('tapa').hidden = false; $('pausa').textContent = 'Seguir';
   } else {
@@ -487,13 +542,17 @@ $('pausa').addEventListener('click', () => {
     $('tapa').hidden = true; $('pausa').textContent = 'Pausar';
     latir();
   }
-});
+}
 $('terminar').addEventListener('click', () => cerrarTurno());
 $('falta').addEventListener('click', () => { e.falta = true; sonar.final(); cerrarTurno(); });
 
-function cerrarTurno() {
+function detenerReloj() {
   frenar(); reloj = null;
   pantallaPrendida?.release().catch(() => {}); pantallaPrendida = null;
+}
+function cerrarTurno() {
+  detenerReloj();
+  e.pausa = false;
   ir('resultado');
 }
 
@@ -523,33 +582,41 @@ function pintarResultado() {
   mostrar('resultado', 'resultado-titulo');
 }
 
-$('avanzar').addEventListener('click', async () => {
+$('avanzar').addEventListener('click', () => {
+  if (e.fase !== 'resultado') return;
   const i = e.turno;
   const desde = equipo().pos;
   const hasta = desde + avance();
   equipo().pos = hasta;
+  equipo().vez = (equipo().vez || 0) + 1; // la próxima vez describe otra persona del equipo
+  e.paso = { i, desde, hasta, n: (e.paso?.n || 0) + 1 };
   Object.assign(e, { dado: null, carta: null, marcas: [], falta: false });
   // Se guarda ya con el turno siguiente; la caminata de la ficha es solo visual.
   if (hasta !== META) e.turno = (i + 1) % e.equipos.length;
   e.fase = 'mesa';
   guardar();
-  const siguiente = e.turno;
-  e.turno = i;
+  caminar(e.paso);
+});
+
+let caminata = 0;
+async function caminar({ i, desde, hasta }) {
+  const esta = ++caminata;
   posVisible = { i, pos: desde };
   pintarMesa();
   const paso = Math.sign(hasta - desde);
   while (posVisible.pos !== hasta) {
     await new Promise((listo) => setTimeout(listo, calmo.matches ? 0 : 280));
+    if (esta !== caminata) return;
     posVisible.pos += paso;
     ubicarFichas(); sonar.paso();
   }
   await new Promise((listo) => setTimeout(listo, calmo.matches ? 0 : 350));
+  if (esta !== caminata) return;
   posVisible = null;
-  e.turno = siguiente;
-  if (hasta === META) { ganar(i); return; }
+  if (hasta === META && e.fase === 'mesa') { ganar(i); return; }
   ubicarFichas(); pintarPanel();
   $('nombre-turno').focus({ preventScroll: true });
-});
+}
 
 /* ---------- Final ---------- */
 
@@ -575,6 +642,9 @@ $('corregir').addEventListener('click', () => ir('mesa'));
 
 cargarCartas().then((lista) => {
   cartas = lista;
+  const online = prepararSala();
+  if (online === 'entrando') return;
+  if (online) { pintar(); return; }
   // Si se recargó en medio de un turno, se va al resultado: la carta ya se vio.
   if (e.fase === 'jugando') e.fase = 'resultado';
   if (e.carta && !cartas.some((c) => c.id === e.carta.id)) { e.carta = null; e.fase = 'mesa'; }

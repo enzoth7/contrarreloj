@@ -32,7 +32,7 @@
 <main id="inicio" class="pantalla inicio">
   <script>
     // Con una partida empezada, no mostrar el inicio mientras cargan las cartas.
-    try { if (JSON.parse(localStorage['contrarreloj.partida']).fase !== 'inicio') document.getElementById('inicio').hidden = true; } catch {}
+    try { if (location.search.includes('sala=') || localStorage['contrarreloj.online'] || JSON.parse(localStorage['contrarreloj.partida']).fase !== 'inicio') document.getElementById('inicio').hidden = true; } catch {}
   </script>
   <h1>
     <span class="titulo" aria-hidden="true"><span>C</span><span>O</span><span>N</span><span>T</span><span>R</span><span>A</span><span>R</span><span>R</span><span>E</span><span>L</span><span>O</span><span>J</span></span>
@@ -56,7 +56,14 @@
       <span>Jugar con el dado <small>Resta 0, 1 o 2 aciertos en cada turno</small></span>
       <input type="checkbox" id="usar-dado" class="llave">
     </label>
-    <button class="boton principal" id="empezar">Empezar a jugar</button>
+    <button class="boton principal" id="empezar">Jugar con esta pantalla</button>
+    <div class="online">
+      <h2>O cada uno con su celular</h2>
+      <div class="online-botones">
+        <button type="button" class="boton" id="crear">Crear partida</button>
+        <button type="button" class="boton" id="unirse">Unirse a la partida</button>
+      </div>
+    </div>
   </form>
 
   <div class="info">
@@ -83,6 +90,8 @@
       <p>No. Contrarreloj se juega desde el navegador del celular, la tablet o la computadora, gratis y sin registrarse.</p>
       <h3>¿Alcanza con un solo celular?</h3>
       <p>Sí. Se juega con una sola pantalla que se va pasando: la agarra quien describe y su equipo no mira.</p>
+      <h3>¿Se puede jugar con varios celulares?</h3>
+      <p>Sí. Una persona crea la partida y comparte un código de 6 letras y números, un link o un QR. El resto entra con su nombre y elige equipo. Quien describe ve la carta, su equipo ve el reloj y los rivales controlan.</p>
       <h3>¿Cuánto dura cada turno?</h3>
       <p>Arranca en 30 segundos y se puede cambiar cuando quieran, desde 5 segundos hasta 10 minutos.</p>
       <h3>¿Es el juego de mesa original?</h3>
@@ -92,11 +101,56 @@
   </div>
 </main>
 
+<main id="entrar" class="pantalla entrar" hidden>
+  <div>
+    <h2 id="entrar-titulo">Unirse a la partida</h2>
+    <form id="form-codigo" class="config" novalidate>
+      <div id="paso-codigo" class="config">
+        <label for="codigo">Código de 6 letras o números</label>
+        <input id="codigo" class="campo codigo-campo" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button class="boton principal" id="buscar">Buscar la partida</button>
+      </div>
+    </form>
+    <form id="form-nombre" novalidate>
+      <div id="paso-nombre" class="config" hidden>
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" class="campo" maxlength="16" autocomplete="given-name" enterkeyhint="done">
+        <fieldset>
+          <legend>Tu equipo</legend>
+          <ul id="elegir-equipo" class="elegir-equipo"></ul>
+        </fieldset>
+        <button class="boton principal">Entrar</button>
+      </div>
+    </form>
+    <p id="entrar-error" class="error" role="alert" hidden></p>
+    <button type="button" class="boton-texto" id="entrar-volver">Volver</button>
+  </div>
+</main>
+
+<main id="sala" class="pantalla sala" hidden>
+  <section id="sala-invitacion">
+    <div id="invitacion" class="invitacion">
+      <p>Entren con este código o escaneando el QR.</p>
+      <p id="codigo-sala" class="codigo-sala" role="img"></p>
+      <svg id="qr" class="qr" viewBox="0 0 37 37" role="img" aria-label="Código QR para entrar a la partida" shape-rendering="crispEdges"></svg>
+      <button type="button" class="boton" id="compartir">Compartir el link</button>
+    </div>
+  </section>
+  <section class="sala-gente">
+    <h2>Quiénes juegan</h2>
+    <ul id="sala-equipos" class="sala-equipos" aria-live="polite"></ul>
+    <button type="button" class="boton principal" id="sala-empezar">Empezar la partida</button>
+    <p id="sala-ayuda" class="ayuda"></p>
+    <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
+  </section>
+</main>
+
 <main id="mesa" class="pantalla mesa" hidden>
   <div class="tablero-marco"><svg id="tablero" role="group" aria-label="Tablero"></svg></div>
   <aside class="panel">
     <section class="turno-actual" id="turno-actual">
       <h2 id="nombre-turno" tabindex="-1"></h2>
+      <p id="describe-turno" class="describe-turno" hidden></p>
       <p id="detalle-turno" aria-live="polite"></p>
       <div class="accion">
         <div id="dado" class="dado" hidden></div>
@@ -108,6 +162,10 @@
       <p class="ayuda">Arrastrá una ficha para moverla a mano. Tocá un equipo para darle el turno.</p>
     </section>
     <section class="ajustes">
+      <div id="mesa-online" class="botonera" hidden>
+        <button type="button" class="boton-texto" id="invitar"></button>
+        <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
+      </div>
       <div class="fila">
         <label for="segundos-mesa">Segundos por turno</label>
         <div class="paso" data-paso>
@@ -129,9 +187,10 @@
 <main id="previa" class="pantalla centrada" hidden>
   <div>
     <h2 id="previa-equipo" tabindex="-1"></h2>
-    <p>Que agarre la pantalla quien describe. Su equipo no puede mirar.</p>
+    <p id="previa-quien"></p>
     <p id="previa-datos"></p>
     <button class="boton principal" id="dar-vuelta">Dar vuelta la carta</button>
+    <button class="boton" id="describo-yo" hidden>Mejor describo yo</button>
     <button class="boton-texto" id="volver">Volver al tablero</button>
   </div>
 </main>
@@ -145,6 +204,10 @@
   <div class="carta">
     <div class="nivel" id="nivel"></div>
     <ul id="palabras" class="palabras"></ul>
+    <div id="adivina" class="adivina" hidden>
+      <p id="adivina-quien"></p>
+      <p id="adivina-van" class="adivina-van" aria-live="polite"></p>
+    </div>
     <p class="tapa" id="tapa" hidden>En pausa</p>
   </div>
   <footer>
@@ -200,6 +263,25 @@
   </form>
 </dialog>
 
+<dialog id="dialogo-invitar">
+  <h2>Sumar gente</h2>
+  <div id="dialogo-invitacion"></div>
+  <form method="dialog"><button class="boton principal">Listo</button></form>
+</dialog>
+
+<dialog id="confirmar-salir">
+  <h2>¿Salir de la partida?</h2>
+  <p>El resto sigue jugando. Podés volver a entrar con el código.</p>
+  <form method="dialog" class="botonera">
+    <button class="boton" value="no">Seguir jugando</button>
+    <button class="boton principal" value="si">Salir</button>
+  </form>
+</dialog>
+
+<p id="conexion" class="conexion" role="status" hidden>Sin conexión. Reconectando…</p>
+
+<script src="online.js"></script>
+<script src="sala.js"></script>
 <script src="juego.js"></script>
 </body>
 </html>
