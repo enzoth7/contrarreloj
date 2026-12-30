@@ -22,6 +22,11 @@ const archivos = {
   '/estilos.css': ['estilos.css', 'text/css'],
   '/juego.js': ['juego.js', 'text/javascript'],
   '/cartas.json': ['cartas.json', 'application/json'],
+  '/favicon.svg': ['favicon.svg', 'image/svg+xml'],
+  '/icono-180.png': ['icono-180.png', 'image/png'],
+  '/icono-192.png': ['icono-192.png', 'image/png'],
+  '/icono-512.png': ['icono-512.png', 'image/png'],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
 };
 
 const servidor = http.createServer(async (req, res) => {

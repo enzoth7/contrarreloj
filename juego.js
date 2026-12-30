@@ -143,14 +143,6 @@ function fichaMini(eq) {
 
 /* Inicio */
 
-[...'CONTRARRELOJ'].forEach((letra) => {
-  const s = document.createElement('span');
-  s.textContent = letra; s.setAttribute('aria-hidden', 'true');
-  document.querySelector('.titulo').append(s);
-});
-document.querySelector('.titulo').setAttribute('role', 'heading');
-document.querySelector('.titulo').setAttribute('aria-level', '1');
-
 function pintarInicio() {
   const lista = $('lista-equipos');
   lista.replaceChildren(...e.equipos.map((eq, i) => {
