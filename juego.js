@@ -413,7 +413,7 @@ function pintarPrevia() {
   const papel = rol();
   $('previa-quien').textContent = {
     solo: 'Que agarre la pantalla quien describe. Su equipo no puede mirar.',
-    describe: e.duo ? 'Describís vos. Ponelo en altavoz así tenés las manos libres.' : 'Describís vos. Que tu equipo no vea tu pantalla.',
+    describe: e.duo ? 'Describís vos. Que no vean tu pantalla.' : 'Describís vos. Que tu equipo no vea tu pantalla.',
     adivina: `Describe ${nombreDescribe()} y vos adivinás.`,
     controla: `Describe ${nombreDescribe()}. Vas a ver la carta para controlar que no diga las palabras.`,
   }[papel];
@@ -617,7 +617,7 @@ function pintarFin() {
   $('fin-ficha').replaceChildren(fichaMini(equipo()));
   $('fin-titulo').textContent = e.duo ? `Ganó ${equipo().nombre}` : `Ganaron ${equipo().nombre}`;
   $('fin-total').hidden = !e.duo;
-  $('fin-total').textContent = `Entre los dos adivinaron ${plural(e.total, 'palabra', 'palabras')}.`;
+  $('fin-total').textContent = `Adivinaron ${plural(e.total, 'palabra', 'palabras')} en total.`;
   pintarPosiciones($('fin-posiciones'), false);
   mostrar('fin', 'fin-titulo');
 }

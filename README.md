@@ -1,4 +1,4 @@
-# Contrarreloj, El Impostor y Yo Nunca Nunca: juegos para jugar por llamada o en grupo
+# Contrarreloj, El Impostor y Yo Nunca Nunca: juegos para jugar con amigos
 
 **[Jugar ahora: juegocontrarreloj.vercel.app](https://juegocontrarreloj.vercel.app/)**
 
@@ -6,7 +6,7 @@
 
 Tres juegos gratis que se juegan desde el navegador, sin registrarse:
 
-- **[Contrarreloj](https://juegocontrarreloj.vercel.app/contrarreloj)**: de a dos por llamada o por equipos, a describir palabras contra el tiempo.
+- **[Contrarreloj](https://juegocontrarreloj.vercel.app/contrarreloj)**: desde 2 personas o por equipos, a describir palabras contra el tiempo.
 - **[El Impostor](https://juegocontrarreloj.vercel.app/impostor)**: todos reciben la misma palabra menos uno, que solo tiene una pista.
 - **[Yo Nunca Nunca](https://juegocontrarreloj.vercel.app/yo-nunca)**: sale una frase, cada uno contesta en secreto si lo hizo y después se muestra quiénes sí.
 
@@ -30,17 +30,17 @@ Juego uruguayo para adivinar palabras en equipo: una persona describe cinco pala
 3. Quien describe no puede decir la palabra, ni una parte, ni traducirla. Si la dice, termina el turno y la ficha retrocede una casilla.
 4. La ficha avanza una casilla por acierto. Gana el primer equipo que llega a la meta.
 
-### De a dos, por llamada
+### Con 2 personas
 
-1. Una persona toca **Jugar de a dos por llamada**, pone su nombre y le pasa el link a la otra.
-2. Se llaman. Una ve la carta y describe, la otra adivina. En cada turno cambian.
+1. Una persona toca **Crear para dos**, pone su nombre y le pasa el link a la otra.
+2. Una ve la carta y describe, la otra adivina. En cada turno cambian.
 3. Avanza la ficha de quien adivina. Si quien describe dice la palabra, retrocede la suya.
 
 Si alguien pierde la partida, vuelve a entrar con el código y el mismo nombre.
 
 ### Con varios celulares
 
-1. Una persona toca **Crear partida**, pone su nombre y elige equipo.
+1. Una persona toca **Crear por equipos**, pone su nombre y elige equipo.
 2. El resto toca **Unirse a la partida** y escribe el código, o entra con el link o el QR.
 3. Con gente en dos equipos ya se puede empezar. Quien describe ve la carta, su equipo ve solo el reloj y los rivales ven la carta para controlar.
 

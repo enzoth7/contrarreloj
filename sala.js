@@ -216,7 +216,7 @@ function pintarSala() {
   const conGente = e.equipos.filter((_, i) => deEquipo(i).length).length;
   $('sala-empezar').disabled = conGente < 2;
   $('sala-ayuda').textContent = e.duo
-    ? (conGente < 2 ? 'Pasale el link o el código a la otra persona.' : 'Llámense y empiecen. Una persona describe, la otra adivina, y se van turnando.')
+    ? (conGente < 2 ? 'Pasale el link o el código a la otra persona.' : 'Una persona describe, la otra adivina, y se van turnando.')
     : conGente < 2
     ? 'Para empezar hace falta gente en dos equipos.'
     : 'Los equipos vacíos no juegan. Se puede entrar con el código aunque ya hayan empezado.';

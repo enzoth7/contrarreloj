@@ -87,9 +87,7 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.35rem; 
 .online h2 { font-size: 1.35rem; font-stretch: inherit; }
 .online-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .online-botones .boton { min-height: 56px; padding-inline: 10px; font-size: 1.15rem; line-height: 1.15; }
-.de-a-dos { padding-bottom: 22px; border-bottom: 1px solid var(--linea); }
-.de-a-dos .boton { width: 100%; min-height: 60px; font-size: 1.25rem; line-height: 1.15; }
-.de-a-dos small { font-weight: 400; }
+.online-botones .boton:nth-child(3) { grid-column: 1 / -1; }
 .entrar { display: grid; justify-items: center; align-items: center; }
 .entrar > div { width: min(100%, 440px); display: grid; gap: 22px; }
 .entrar .config { gap: 12px; }
