@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Juego Contrarreloj online gratis para jugar en grupo</title>
-<meta name="description" content="Jugá Contrarreloj online y gratis, hecho en Uruguay: describí 5 palabras antes de que suene la alarma. Por equipos, con uno o varios celulares, sin registrarte.">
+<meta name="description" content="Jugá Contrarreloj online y gratis, hecho en Uruguay: describí 5 palabras antes de que suene la alarma. De a dos por llamada o por equipos, sin registrarte.">
 <link rel="canonical" href="https://juegocontrarreloj.vercel.app/contrarreloj">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="es_UY">
 <meta property="og:url" content="https://juegocontrarreloj.vercel.app/contrarreloj">
 <meta property="og:title" content="Juego Contrarreloj online gratis para jugar en grupo">
-<meta property="og:description" content="Jugá Contrarreloj online y gratis, hecho en Uruguay: describí 5 palabras antes de que suene la alarma. Por equipos, con uno o varios celulares, sin registrarte.">
+<meta property="og:description" content="Jugá Contrarreloj online y gratis, hecho en Uruguay: describí 5 palabras antes de que suene la alarma. De a dos por llamada o por equipos, sin registrarte.">
 <meta property="og:image" content="https://juegocontrarreloj.vercel.app/compartir.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="estilos.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://juegocontrarreloj.vercel.app/#website","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","alternateName":["Juego Contrarreloj","Contrarreloj online"],"inLanguage":"es-UY"},{"@type":["WebApplication","Game"],"@id":"https://juegocontrarreloj.vercel.app/contrarreloj#juego","url":"https://juegocontrarreloj.vercel.app/contrarreloj","name":"Contrarreloj","alternateName":["Juego Contrarreloj","Contrarreloj online"],"description":"Jugá Contrarreloj online y gratis, hecho en Uruguay: describí 5 palabras antes de que suene la alarma. Por equipos, con uno o varios celulares, sin registrarte.","inLanguage":"es-UY","image":"https://juegocontrarreloj.vercel.app/compartir.png","applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Requiere JavaScript","isAccessibleForFree":true,"genre":["Juego de palabras","Juego de cultura general","Juego de mesa"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":4},"offers":{"@type":"Offer","price":"0","priceCurrency":"UYU"},"isPartOf":{"@id":"https://juegocontrarreloj.vercel.app/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://juegocontrarreloj.vercel.app/#website","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","alternateName":["Juego Contrarreloj","Contrarreloj online"],"inLanguage":"es-UY"},{"@type":["WebApplication","Game"],"@id":"https://juegocontrarreloj.vercel.app/contrarreloj#juego","url":"https://juegocontrarreloj.vercel.app/contrarreloj","name":"Contrarreloj","alternateName":["Juego Contrarreloj","Contrarreloj online"],"description":"Jugá Contrarreloj online y gratis, hecho en Uruguay: describí 5 palabras antes de que suene la alarma. De a dos por llamada o por equipos, sin registrarte.","inLanguage":"es-UY","image":"https://juegocontrarreloj.vercel.app/compartir.png","applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Requiere JavaScript","isAccessibleForFree":true,"genre":["Juego de palabras","Juego de cultura general","Juego de mesa"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2},"offers":{"@type":"Offer","price":"0","priceCurrency":"UYU"},"isPartOf":{"@id":"https://juegocontrarreloj.vercel.app/#website"}}]}</script>
 </head>
 <body>
 
@@ -37,9 +37,12 @@
   <a class="otro-juego" href="/">Elegir otro juego</a>
   <h1>
     <span class="titulo" aria-hidden="true"><span>C</span><span>O</span><span>N</span><span>T</span><span>R</span><span>A</span><span>R</span><span>R</span><span>E</span><span>L</span><span>O</span><span>J</span></span>
-    <span class="bajada"><span class="solo-lectores">Contrarreloj. </span>Juego online y gratis de palabras por equipos</span>
+    <span class="bajada"><span class="solo-lectores">Contrarreloj. </span>Juego de palabras online y gratis, de a dos o por equipos</span>
   </h1>
   <form id="config" class="config">
+    <div class="de-a-dos">
+      <button type="button" class="boton" id="crear-duo">Jugar de a dos por llamada <small>Uno describe y el otro adivina, cada uno con su celular</small></button>
+    </div>
     <fieldset class="bloque">
       <legend>Equipos</legend>
       <ul id="lista-equipos" class="lista-equipos"></ul>
@@ -86,7 +89,9 @@
     <section>
       <h2>Preguntas sobre el juego Contrarreloj online</h2>
       <h3>¿Cuántas personas hacen falta para jugar?</h3>
-      <p>Cuatro como mínimo: dos equipos de dos. Pueden jugar hasta seis equipos, sin límite de personas por equipo.</p>
+      <p>Dos alcanzan si cada una tiene su celular. Por equipos hacen falta cuatro: dos equipos de dos. Pueden jugar hasta seis equipos, sin límite de personas por equipo.</p>
+      <h3>¿Se puede jugar de a dos por llamada?</h3>
+      <p>Sí. Una persona crea la partida de a dos, le pasa el link a la otra y se llaman. Una ve la carta y describe, la otra adivina y avanza su ficha. En cada turno cambian.</p>
       <h3>¿Hay que descargar algo o crear una cuenta?</h3>
       <p>No. Contrarreloj se juega desde el navegador del celular, la tablet o la computadora, gratis y sin registrarse.</p>
       <h3>¿Alcanza con un solo celular?</h3>
@@ -116,7 +121,7 @@
       <div id="paso-nombre" class="config" hidden>
         <label for="nombre">Tu nombre</label>
         <input id="nombre" class="campo" maxlength="16" autocomplete="given-name" enterkeyhint="done">
-        <fieldset>
+        <fieldset id="paso-equipo">
           <legend>Tu equipo</legend>
           <ul id="elegir-equipo" class="elegir-equipo"></ul>
         </fieldset>
@@ -160,7 +165,7 @@
     </section>
     <section>
       <ol id="posiciones" class="posiciones"></ol>
-      <p class="ayuda">Arrastrá una ficha para moverla a mano. Tocá un equipo para darle el turno.</p>
+      <p id="mesa-ayuda" class="ayuda"></p>
     </section>
     <section class="ajustes">
       <div id="mesa-online" class="botonera" hidden>
@@ -231,6 +236,7 @@
   <div>
     <div id="fin-ficha"></div>
     <h2 id="fin-titulo" tabindex="-1"></h2>
+    <p id="fin-total" hidden></p>
     <ol id="fin-posiciones" class="posiciones"></ol>
     <button class="boton principal" id="revancha">Jugar la revancha</button>
     <button class="boton-texto" id="corregir">Volver al tablero</button>
@@ -251,6 +257,7 @@
     <li>No se puede decir la palabra ni una parte, derivados, rimas, traducciones o letras, ni señalar cosas. Cantar y hacer gestos vale.</li>
     <li>Si quien describe dice la palabra, el turno se corta y la ficha retrocede una casilla.</li>
     <li>Gana el primer equipo que llega a la meta.</li>
+    <li>De a dos, una persona describe y la otra adivina. Avanza quien adivina. Si quien describe dice la palabra, retrocede su propia ficha.</li>
   </ol>
   <form method="dialog"><button class="boton principal">Entendido</button></form>
 </dialog>

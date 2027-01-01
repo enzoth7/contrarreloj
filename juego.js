@@ -28,12 +28,14 @@ const nueva = () => ({
   fase: 'inicio', turno: 0, segundos: 30, usarDado: true, sonido: true,
   equipos: [0, 1].map((i) => ({ nombre: NOMBRES[i], ficha: FICHAS[i].id, pos: 0 })),
   dado: null, carta: null, marcas: [], falta: false,
+  duo: false, total: 0, // de a dos: cada persona es una ficha; total son las palabras que adivinaron entre los dos
 });
 let e = { ...nueva(), ...leer('contrarreloj.partida', {}) };
 let usadas = { azul: [], amarilla: [], ...leer('contrarreloj.usadas', {}) };
 let cartas = [];
 
 const equipo = () => e.equipos[e.turno];
+const nombreTurno = () => (!e.duo ? equipo().nombre : adivinoYo() ? 'Adivinás vos' : `Adivina ${equipo().nombre}`);
 const ficha = (eq) => FICHAS.find((f) => f.id === eq.ficha) || FICHAS[0];
 const palabras = () => cartas.find((c) => c.id === e.carta.id)[e.carta.cara];
 
@@ -332,7 +334,7 @@ function pintarPanel() {
   const visible = posVisible ? e.equipos[posVisible.i] : equipo();
   const cara = colorDe(visible.pos);
   document.body.dataset.cara = cara;
-  $('nombre-turno').textContent = visible.nombre;
+  $('nombre-turno').textContent = posVisible ? visible.nombre : nombreTurno();
   const falta = e.usarDado && e.dado === null;
   $('dado').hidden = !e.usarDado || e.dado === null;
   $('dado').textContent = e.dado ?? '';
@@ -342,10 +344,11 @@ function pintarPanel() {
     : e.dado === 0 ? 'Salió 0: no se descuenta nada.' : `Salió ${e.dado}: se ${e.dado === 1 ? 'descuenta un acierto' : 'descuentan dos aciertos'}.`;
   $('accion').textContent = falta ? 'Tirar el dado' : 'Sacar una carta';
   $('accion').disabled = Boolean(posVisible) || !esMiTurno();
-  if (!esMiTurno()) $('accion').textContent = falta ? 'Esperando el dado' : 'Esperando la carta';
+  if (!esMiTurno()) $('accion').textContent = faltaPareja() ? 'Falta la otra persona' : falta ? 'Esperando el dado' : 'Esperando la carta';
   const toca = enLinea() && !posVisible ? aQuienLeToca() : null;
   $('describe-turno').hidden = !toca;
   if (toca) $('describe-turno').textContent = toca.id === yo.id ? 'Te toca describir a vos.' : `Describe ${toca.nombre}.`;
+  $('mesa-ayuda').textContent = `Arrastrá una ficha para moverla a mano. Tocá ${e.duo ? 'un nombre' : 'un equipo'} para darle el turno.`;
   $('mesa-online').hidden = !enLinea();
   if (enLinea()) $('invitar').textContent = `Código ${sala.codigo}: invitar`;
   pintarPosiciones($('posiciones'), true);
@@ -394,6 +397,7 @@ $('nueva').addEventListener('click', () => { $('confirmar-nueva').returnValue = 
 $('confirmar-nueva').addEventListener('close', () => {
   if ($('confirmar-nueva').returnValue !== 'si') return;
   Object.assign(e, { dado: null, carta: null, turno: 0 });
+  e.total = 0;
   if (enLinea()) e.equipos.forEach((eq) => { eq.pos = 0; });
   ir(enLinea() ? 'sala' : 'inicio');
 });
@@ -402,20 +406,20 @@ angosto.addEventListener('change', () => { if (e.fase === 'mesa') pintarTablero(
 /* ---------- Turno ---------- */
 
 function pintarPrevia() {
-  $('previa-equipo').textContent = equipo().nombre;
+  $('previa-equipo').textContent = nombreTurno();
   const partes = [`Tenés ${e.segundos} segundos para cinco palabras.`];
   if (e.usarDado && e.dado) partes.push(e.dado === 1 ? 'El dado te descuenta una.' : 'El dado te descuenta dos.');
   $('previa-datos').textContent = partes.join(' ');
   const papel = rol();
   $('previa-quien').textContent = {
     solo: 'Que agarre la pantalla quien describe. Su equipo no puede mirar.',
-    describe: 'Describís vos. Que tu equipo no vea tu pantalla.',
+    describe: e.duo ? 'Describís vos. Ponelo en altavoz así tenés las manos libres.' : 'Describís vos. Que tu equipo no vea tu pantalla.',
     adivina: `Describe ${nombreDescribe()} y vos adivinás.`,
     controla: `Describe ${nombreDescribe()}. Vas a ver la carta para controlar que no diga las palabras.`,
   }[papel];
   $('previa-datos').hidden = papel === 'adivina' || papel === 'controla';
   $('dar-vuelta').hidden = papel === 'adivina' || papel === 'controla';
-  $('describo-yo').hidden = papel !== 'adivina';
+  $('describo-yo').hidden = papel !== 'adivina' || e.duo;
   mostrar('previa', 'previa-equipo');
 }
 $('volver').addEventListener('click', () => ir('mesa'));
@@ -446,7 +450,7 @@ function botonesPalabras(lista, alTocar) {
 function pintarTurno() {
   const papel = rol();
   $('juego').dataset.rol = papel;
-  $('juego-equipo').textContent = papel === 'controla' ? `Controlá a ${nombreDescribe()}` : equipo().nombre;
+  $('juego-equipo').textContent = papel === 'controla' ? `Controlá a ${nombreDescribe()}` : nombreTurno();
   $('juego').classList.remove('alarma', 'pausado');
   $('tapa').hidden = true; $('pausa').textContent = 'Pausar';
   pintarCarta();
@@ -539,8 +543,10 @@ function cerrarTurno() {
 
 /* ---------- Resultado ---------- */
 
+// De a dos, si quien describe dice la palabra retrocede su propia ficha, no la de quien adivina.
+const quienMueve = () => (e.duo && e.falta ? 1 - e.turno : e.turno);
 function avance() {
-  if (e.falta) return equipo().pos > 0 ? -1 : 0;
+  if (e.falta) return e.equipos[quienMueve()].pos > 0 ? -1 : 0;
   const aciertos = e.marcas.filter(Boolean).length;
   return Math.min(META - equipo().pos, Math.max(0, aciertos - (e.usarDado ? e.dado || 0 : 0)));
 }
@@ -551,7 +557,7 @@ function pintarCuenta() {
   const dado = e.usarDado ? e.dado || 0 : 0;
   $('resultado-titulo').textContent = e.falta ? 'Dijo la palabra' : aciertos === 5 ? '¡Las cinco!' : plural(aciertos, 'acierto', 'aciertos');
   $('cuenta').textContent = e.falta
-    ? (n ? 'Retrocede una casilla.' : 'Ya está en la salida, no retrocede.')
+    ? `${e.duo ? e.equipos[quienMueve()].nombre : ''} ${n ? 'retrocede una casilla.' : 'ya está en la salida, no retrocede.'}`.trim().replace(/^./, (l) => l.toUpperCase())
     : dado ? `${plural(aciertos, 'acierto', 'aciertos')} menos ${dado} del dado.` : '';
   $('avanzar').textContent = n < 0 ? 'Retroceder una casilla' : n === 0 ? 'Pasar el turno' : `Avanzar ${plural(n, 'casilla', 'casillas')}`;
 }
@@ -565,15 +571,16 @@ function pintarResultado() {
 
 $('avanzar').addEventListener('click', () => {
   if (e.fase !== 'resultado') return;
-  const i = e.turno;
-  const desde = equipo().pos;
+  const i = quienMueve();
+  const desde = e.equipos[i].pos;
   const hasta = desde + avance();
-  equipo().pos = hasta;
+  e.equipos[i].pos = hasta;
+  if (!e.falta) e.total += e.marcas.filter(Boolean).length;
   equipo().vez = (equipo().vez || 0) + 1; // la próxima vez describe otra persona del equipo
   e.paso = { i, desde, hasta, n: (e.paso?.n || 0) + 1 };
   Object.assign(e, { dado: null, carta: null, marcas: [], falta: false });
   // Se guarda ya con el turno siguiente; la caminata de la ficha es solo visual.
-  if (hasta !== META) e.turno = (i + 1) % e.equipos.length;
+  if (hasta !== META) e.turno = (e.turno + 1) % e.equipos.length;
   e.fase = 'mesa';
   guardar();
   caminar(e.paso);
@@ -608,12 +615,15 @@ function ganar(i) {
 }
 function pintarFin() {
   $('fin-ficha').replaceChildren(fichaMini(equipo()));
-  $('fin-titulo').textContent = `Ganaron ${equipo().nombre}`;
+  $('fin-titulo').textContent = e.duo ? `Ganó ${equipo().nombre}` : `Ganaron ${equipo().nombre}`;
+  $('fin-total').hidden = !e.duo;
+  $('fin-total').textContent = `Entre los dos adivinaron ${plural(e.total, 'palabra', 'palabras')}.`;
   pintarPosiciones($('fin-posiciones'), false);
   mostrar('fin', 'fin-titulo');
 }
 $('revancha').addEventListener('click', () => {
   e.equipos.forEach((eq) => { eq.pos = 0; });
+  e.total = 0;
   e.turno = (e.turno + 1) % e.equipos.length;
   ir('mesa');
 });

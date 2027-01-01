@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Yo Nunca Nunca online gratis: preguntas para jugar con amigos</title>
+<meta name="description" content="Jugá al Yo Nunca Nunca online, de a dos por llamada o en grupo: 240 preguntas de previa, vida personal y picantes, con onda rioplatense. Gratis y sin app.">
+<link rel="canonical" href="https://juegocontrarreloj.vercel.app/yo-nunca">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Contrarreloj">
+<meta property="og:locale" content="es_UY">
+<meta property="og:url" content="https://juegocontrarreloj.vercel.app/yo-nunca">
+<meta property="og:title" content="Yo Nunca Nunca online gratis: preguntas para jugar con amigos">
+<meta property="og:description" content="Jugá al Yo Nunca Nunca online, de a dos por llamada o en grupo: 240 preguntas de previa, vida personal y picantes, con onda rioplatense. Gratis y sin app.">
+<meta property="og:image" content="https://juegocontrarreloj.vercel.app/compartir-yo-nunca.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yo Nunca Nunca, cinco vasos con distinto nivel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://juegocontrarreloj.vercel.app/compartir-yo-nunca.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icono-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilos.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://juegocontrarreloj.vercel.app/#website","url":"https://juegocontrarreloj.vercel.app/","name":"Contrarreloj","inLanguage":"es-UY"},{"@type":["WebApplication","Game"],"@id":"https://juegocontrarreloj.vercel.app/yo-nunca#juego","url":"https://juegocontrarreloj.vercel.app/yo-nunca","name":"Yo Nunca Nunca","alternateName":["Yo Nunca","Juego Yo Nunca Nunca","Yo Nunca online"],"description":"Jugá al Yo Nunca Nunca online, de a dos por llamada o en grupo: 240 preguntas de previa, vida personal y picantes, con onda rioplatense. Gratis y sin app.","inLanguage":"es-UY","image":"https://juegocontrarreloj.vercel.app/compartir-yo-nunca.png","applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Requiere JavaScript","isAccessibleForFree":true,"genre":["Juego de preguntas","Juego de fiesta"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2},"offers":{"@type":"Offer","price":"0","priceCurrency":"UYU"},"isPartOf":{"@id":"https://juegocontrarreloj.vercel.app/#website"}}]}</script>
+</head>
+<body>
+
+<main id="inicio" class="pantalla inicio nunca">
+  <script>
+    // Con una partida empezada, no mostrar el inicio mientras cargan las frases.
+    try { if (location.search.includes('sala=') || localStorage['yonunca.online']) document.getElementById('inicio').hidden = true; } catch {}
+  </script>
+  <a class="otro-juego" href="/">Elegir otro juego</a>
+  <h1>
+    <svg class="titulo-vasos" viewBox="0 0 564 268" aria-hidden="true"><g transform="translate(168 4)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path fill="var(--verde)" d="M2.6 26.4H97.4L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">Y</text></g><g transform="translate(282 4)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path fill="var(--verde)" d="M6.0 60H94L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">O</text></g><g transform="translate(4 144)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path fill="var(--verde)" d="M1.7 16.8H98.3L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">N</text></g><g transform="translate(118 144)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path fill="var(--verde)" d="M4.6 45.6H95.4L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">U</text></g><g transform="translate(232 144)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">N</text></g><g transform="translate(346 144)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path fill="var(--verde)" d="M3.4 33.6H96.6L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">C</text></g><g transform="translate(460 144)"><path class="vidrio" d="M0 0H100L88 120H12Z"/><path fill="var(--verde)" d="M7.2 72H92.8L88 120H12Z"/><path class="borde" d="M0 0H100L88 120H12Z"/><text x="50" y="92">A</text></g></svg>
+    <span class="bajada"><span class="solo-lectores">Yo Nunca Nunca online. </span>Preguntas para la previa o para una llamada</span>
+  </h1>
+  <div class="config">
+    <fieldset>
+      <legend>Qué preguntas entran</legend>
+      <ul id="mazos-inicio" class="elegir-equipo mazos"></ul>
+    </fieldset>
+    <button type="button" class="boton principal" id="una-pantalla">Jugar con esta pantalla</button>
+    <div class="online">
+      <h2>O cada uno con su celular</h2>
+      <div class="online-botones">
+        <button type="button" class="boton" id="crear">Crear partida</button>
+        <button type="button" class="boton" id="unirse">Unirse a la partida</button>
+      </div>
+      <p class="ayuda">Desde 2 personas. Sirve para jugar por llamada.</p>
+    </div>
+  </div>
+
+  <div class="info">
+    <section>
+      <h2>Cómo se juega a Yo Nunca Nunca</h2>
+      <p>Sale una frase que empieza con "Yo nunca nunca" y cada persona dice la verdad: lo hizo o no lo hizo.</p>
+      <ol>
+        <li>Elijan qué preguntas entran: clásicas, de previa, de vida personal o picantes.</li>
+        <li>Cada uno contesta en su celular "Yo sí" o "Yo nunca", sin que el resto lo vea.</li>
+        <li>Cuando contestan todos, se muestra quiénes lo hicieron.</li>
+        <li>Quien lo hizo cuenta la historia. Si están de previa, toma un trago, con o sin alcohol.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Preguntas de Yo Nunca Nunca bien de acá</h2>
+      <p>Son 240 frases pensadas para Uruguay y Argentina, 60 de cada tipo:</p>
+      <ul class="ejemplos">
+        <li><small>Clásicas</small>Yo nunca nunca me pasé de parada por mirar el celular</li>
+        <li><small>Previa</small>Yo nunca nunca tomé fernet en una botella cortada</li>
+        <li><small>Vida personal</small>Yo nunca nunca escribí un mensaje largo y lo borré sin mandarlo</li>
+        <li><small>Picantes</small>Yo nunca nunca me gustó alguien que está jugando ahora</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Preguntas sobre el juego Yo Nunca online</h2>
+      <h3>¿Se puede jugar de a dos por llamada?</h3>
+      <p>Sí. Una persona crea la partida, le pasa el link a la otra y se llaman. Las dos ven la misma frase y se enteran a la vez de lo que contestó cada una.</p>
+      <h3>¿Cuántas personas pueden jugar?</h3>
+      <p>Desde dos. Cada una entra con su celular, o juegan todas con una sola pantalla leyendo la frase en voz alta.</p>
+      <h3>¿Las preguntas picantes salen siempre?</h3>
+      <p>No. Vienen apagadas y son para mayores de 18. Se prenden al elegir qué preguntas entran.</p>
+      <h3>¿Alguien puede ver lo que contesté?</h3>
+      <p>Solo quienes están en la partida, cuando se muestra el resultado. Las respuestas viven en los celulares conectados y no se guardan en ningún servidor.</p>
+      <h3>¿Hay que descargar algo?</h3>
+      <p>No. Se juega desde el navegador, gratis y sin registrarse.</p>
+    </section>
+  </div>
+</main>
+
+<main id="entrar" class="pantalla entrar" hidden>
+  <div>
+    <h2 id="entrar-titulo">Unirse a la partida</h2>
+    <form id="form-codigo" class="config" novalidate>
+      <div id="paso-codigo" class="config">
+        <label for="codigo">Código de 6 letras o números</label>
+        <input id="codigo" class="campo codigo-campo" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button class="boton principal" id="buscar">Buscar la partida</button>
+      </div>
+    </form>
+    <form id="form-nombre" novalidate>
+      <div id="paso-nombre" class="config" hidden>
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" class="campo" maxlength="16" autocomplete="given-name" enterkeyhint="done">
+        <button class="boton principal">Entrar</button>
+      </div>
+    </form>
+    <p id="entrar-error" class="error" role="alert" hidden></p>
+    <button type="button" class="boton-texto" id="entrar-volver">Volver</button>
+  </div>
+</main>
+
+<main id="sala" class="pantalla sala" hidden>
+  <section id="sala-invitacion">
+    <div id="invitacion" class="invitacion">
+      <p>Entren con este código o escaneando el QR.</p>
+      <p id="codigo-sala" class="codigo-sala" role="img"></p>
+      <svg id="qr" class="qr" viewBox="0 0 37 37" role="img" aria-label="Código QR para entrar a la partida" shape-rendering="crispEdges"></svg>
+      <button type="button" class="boton" id="compartir">Compartir el link</button>
+    </div>
+  </section>
+  <section class="sala-gente">
+    <h2>Quiénes juegan</h2>
+    <ul id="sala-gente" class="sala-lista" aria-live="polite"></ul>
+    <fieldset>
+      <legend>Qué preguntas entran</legend>
+      <ul id="mazos-sala" class="elegir-equipo mazos"></ul>
+    </fieldset>
+    <button type="button" class="boton principal" id="sala-empezar">Empezar la partida</button>
+    <p id="sala-ayuda" class="ayuda"></p>
+    <button type="button" class="boton-texto" data-salir>Salir de la partida</button>
+  </section>
+</main>
+
+<main id="frase" class="pantalla frase" hidden>
+  <section class="dicho">
+    <h2><span class="dicho-inicio">Yo nunca nunca</span> <span id="dicho" tabindex="-1"></span></h2>
+  </section>
+  <section class="contestar">
+    <div id="responder" class="responder">
+      <button type="button" class="boton principal" id="respondo-si">Yo sí</button>
+      <button type="button" class="boton principal clara" id="respondo-no">Yo nunca</button>
+    </div>
+    <div id="espera" class="estado" hidden>
+      <p id="espera-mia" class="describe-turno"></p>
+      <p id="espera-faltan" aria-live="polite"></p>
+      <button type="button" class="boton-texto" id="mostrar-ya">Mostrar sin esperar</button>
+    </div>
+    <div id="visto" class="estado" aria-live="polite" hidden>
+      <h3 id="visto-titulo"></h3>
+      <p id="visto-texto"></p>
+      <p id="visto-detalle" hidden></p>
+    </div>
+    <p id="en-voz-alta" class="ayuda" hidden>Léanla en voz alta. Quien lo hizo cuenta la historia o toma un trago, con o sin alcohol.</p>
+    <button type="button" class="boton principal" id="siguiente">Otra frase</button>
+    <div class="botonera">
+      <button type="button" class="boton-texto" id="cambiar">Cambiar la frase</button>
+      <button type="button" class="boton-texto" id="resumen">Ver el resumen</button>
+      <button type="button" class="boton-texto" id="invitar"></button>
+      <button type="button" class="boton-texto" id="ver-reglas">Reglas</button>
+      <button type="button" class="boton-texto" id="a-la-sala">Volver a la sala</button>
+      <button type="button" class="boton-texto" id="salir-online" data-salir>Salir de la partida</button>
+      <button type="button" class="boton-texto" id="al-inicio">Volver al inicio</button>
+    </div>
+  </section>
+</main>
+
+<main id="fin" class="pantalla centrada" hidden>
+  <div>
+    <h2 id="fin-titulo" tabindex="-1"></h2>
+    <p id="fin-texto"></p>
+    <ol id="fin-cuenta" class="posiciones"></ol>
+    <button type="button" class="boton principal" id="seguir">Seguir jugando</button>
+    <button type="button" class="boton-texto" id="fin-sala">Volver a la sala</button>
+  </div>
+</main>
+
+<main id="falla" class="pantalla centrada" hidden>
+  <div><h2>No se pudieron cargar las frases</h2><p id="falla-detalle"></p></div>
+</main>
+
+<dialog id="reglas">
+  <h2>Cómo se juega</h2>
+  <ol>
+    <li>Todos ven la misma frase y contestan la verdad: "Yo sí" o "Yo nunca".</li>
+    <li>Nadie ve qué pusieron los demás hasta que contestan todos.</li>
+    <li>Quien lo hizo cuenta la historia. Si están de previa, toma un trago, con o sin alcohol.</li>
+    <li>Si una frase incomoda a alguien, toquen "Cambiar la frase" y listo.</li>
+    <li>El resumen muestra cuántas hizo cada uno y en cuántas contestaron igual.</li>
+  </ol>
+  <form method="dialog"><button class="boton principal">Entendido</button></form>
+</dialog>
+
+<dialog id="dialogo-invitar">
+  <h2>Sumar gente</h2>
+  <div id="dialogo-invitacion"></div>
+  <form method="dialog"><button class="boton principal">Listo</button></form>
+</dialog>
+
+<dialog id="confirmar-salir">
+  <h2>¿Salir de la partida?</h2>
+  <p>El resto sigue jugando. Podés volver a entrar con el código.</p>
+  <form method="dialog" class="botonera">
+    <button class="boton" value="no">Seguir jugando</button>
+    <button class="boton principal" value="si">Salir</button>
+  </form>
+</dialog>
+
+<dialog id="dialogo-sacado">
+  <h2>Te sacaron de la partida</h2>
+  <p>Podés volver a entrar con el mismo código.</p>
+  <form method="dialog"><button class="boton principal">Entendido</button></form>
+</dialog>
+
+<p id="conexion" class="conexion" role="status" hidden>Sin conexión. Reconectando…</p>
+
+<script src="online.js"></script>
+<script src="comun.js"></script>
+<script src="yo-nunca.js"></script>
+<script src="visitas.js"></script>
+</body>
+</html>

@@ -26,8 +26,6 @@ const vivos = () => e.orden.filter((j) => vivo(j.id));
 const nombre = (id) => enMano(id)?.nombre || jugador(id)?.nombre || 'alguien';
 const opciones = (id) => vivos().filter((j) => j.id !== id && (!e.candidatos || e.candidatos.includes(j.id)));
 const faltanVotar = () => vivos().filter((j) => opciones(j.id).length && !e.votos[j.id]);
-const alguno = (lista) => lista[Math.floor(Math.random() * lista.length)];
-const juntarNombres = (lista) => lista.join(', ').replace(/, ([^,]*)$/, ' y $1');
 
 /* ---------- Mandar y recibir la partida ---------- */
 
@@ -196,27 +194,10 @@ function pintar() {
   if (e.fase !== 'votar') elegido = null;
   ({ inicio: () => mostrar('inicio'), sala: pintarSala, ronda: pintarRonda, votar: pintarVotar, echado: pintarEchado, fin: pintarFin })[e.fase]();
 }
-function item(...partes) { const li = document.createElement('li'); li.append(...partes); return li; }
-function tramo(texto, clase = '') { const s = document.createElement('span'); s.textContent = texto; s.className = clase; return s; }
-const conVos = (j) => (j.id === yo.id ? `${j.nombre} (vos)` : j.nombre);
 
 function pintarSala() {
   pintarInvitacion('sala-invitacion');
-  $('sala-gente').replaceChildren(...e.jugadores.map((j) => {
-    const li = item(tramo(conVos(j), 'nombre'));
-    if (j.id !== yo.id) {
-      const sacar = document.createElement('button');
-      sacar.type = 'button'; sacar.className = 'boton-texto'; sacar.textContent = 'Sacar';
-      sacar.setAttribute('aria-label', `Sacar a ${j.nombre}`);
-      sacar.addEventListener('click', () => {
-        e.jugadores = e.jugadores.filter((x) => x.id !== j.id);
-        e.sacados = [...e.sacados, j.id].slice(-50);
-        compartir(); pintar();
-      });
-      li.append(sacar);
-    }
-    return li;
-  }));
+  pintarGente();
   const faltan = MINIMO - e.jugadores.length;
   $('sala-empezar').disabled = faltan > 0;
   $('sala-ayuda').textContent = faltan > 0
@@ -362,11 +343,8 @@ $('terminar').addEventListener('click', () => { $('confirmar-terminar').returnVa
 $('confirmar-terminar').addEventListener('close', () => { if ($('confirmar-terminar').returnValue === 'si' && enLinea()) ir('sala'); });
 $('form-nombre').addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const como = $('nombre').value.trim().slice(0, 16);
-  if (!como) { errorEntrar('Escribí tu nombre.'); $('nombre').focus(); return; }
-  if (sala.vista?.jugadores.some((j) => j.nombre.toLowerCase() === como.toLowerCase())) {
-    errorEntrar('Ya hay alguien con ese nombre. Sumale una inicial.'); $('nombre').focus(); return;
-  }
+  const como = pedirNombre();
+  if (!como) return;
   errorEntrar(''); entrar(como);
 });
 document.addEventListener('visibilitychange', () => {

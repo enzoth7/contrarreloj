@@ -9,10 +9,23 @@ const deEquipo = (i) => (e.jugadores || []).filter((j) => j.equipo === i);
 const jugador = (id) => (e.jugadores || []).find((j) => j.id === id);
 const miEquipo = () => jugador(yo?.id)?.equipo;
 
+/* ---------- De a dos ---------- */
+
+// Cada persona es una ficha. Una describe y la otra adivina: avanza la ficha de quien adivina.
+const LLENA = 'Ya hay dos personas en esta partida. Si eras una de ellas, entrá con el mismo nombre.';
+const adivinoYo = () => e.duo && miEquipo() === e.turno;
+const faltaPareja = () => e.duo && e.jugadores.length < 2;
+const lugarLibre = (p) => [0, 1].find((i) => !p.jugadores.some((j) => j.equipo === i));
+
 /* ---------- Roles ---------- */
 
-const esMiTurno = () => !enLinea() || miEquipo() === e.turno || !deEquipo(e.turno).length;
+const esMiTurno = () => {
+  if (!enLinea()) return true;
+  if (e.duo) return !faltaPareja() && miEquipo() !== e.turno;
+  return miEquipo() === e.turno || !deEquipo(e.turno).length;
+};
 function aQuienLeToca() {
+  if (e.duo) return deEquipo(1 - e.turno)[0] || null;
   const gente = deEquipo(e.turno);
   return gente.length ? gente[(equipo().vez || 0) % gente.length] : null;
 }
@@ -55,6 +68,8 @@ function partidaValida(p) {
     && p.jugadores.every((j) => j && texto(j.id, 20) && texto(j.nombre, 16) && entero(j.equipo, 0, p.equipos.length - 1))
     && (p.paso == null || (entero(p.paso.i, 0, p.equipos.length - 1) && entero(p.paso.desde, 0, META) && entero(p.paso.hasta, 0, META) && entero(p.paso.n, 0, 1e6)))
     && ['azul', 'amarilla'].every((c) => Array.isArray(p.usadas?.[c]) && p.usadas[c].length <= cartas.length)
+    && (!p.duo || (p.duo === true && p.equipos.length === 2 && p.jugadores.length <= 2 && new Set(p.jugadores.map((j) => j.equipo)).size === p.jugadores.length))
+    && entero(p.total ?? 0, 0, 1e6)
     && Number.isFinite(p.resta);
 }
 
@@ -77,6 +92,8 @@ function aplicar({ usadas: nuevasUsadas, resta, ...partida }) {
   const mio = jugador(yo.id) || sala.mio;
   e = { ...nueva(), ...partida, sonido: e.sonido };
   usadas = nuevasUsadas;
+  // De a dos, si otra persona ocupó el lugar, no queda sitio para volver a sumarse.
+  if (e.duo && !jugador(yo.id) && deEquipo(mio?.equipo).length) { salir(true); pintarEntrar(); errorEntrar(LLENA); return; }
   // Dos personas pueden haber entrado a la vez y una pisar a la otra: quien falta se vuelve a sumar.
   if (!jugador(yo.id) && mio && mio.equipo < e.equipos.length) { e.jugadores.push(mio); compartir(); } else guardarSala();
 
@@ -106,9 +123,10 @@ function aplicar({ usadas: nuevasUsadas, resta, ...partida }) {
 
 // Pantalla de entrada: primero el código (si se une), después el nombre y el equipo.
 function pintarEntrar() {
-  const lista = sala && (sala.creando ? { ...e, jugadores: [] } : sala.vista);
+  const lista = sala && (sala.creando ? { ...e, jugadores: [], duo: Boolean(sala.duo) } : sala.vista);
   pintarPasos(lista);
-  if (lista) {
+  $('paso-equipo').hidden = Boolean(lista?.duo);
+  if (lista && !lista.duo) {
     const marcado = document.querySelector('[name=equipo]:checked')?.value;
     $('elegir-equipo').replaceChildren(...lista.equipos.map((eq, i) => {
       const li = document.createElement('li');
@@ -128,14 +146,17 @@ function pintarEntrar() {
 }
 
 function entrar(nombre, eq) {
-  yo = { id: alAzar(12), nombre };
+  // De a dos con la partida llena, quien repite el nombre vuelve a su lugar (cambió de celular o borró los datos).
+  const era = sala.vista?.duo && lugarLibre(sala.vista) === undefined && sala.vista.jugadores.find((j) => mismoNombre(j.nombre, nombre));
+  yo = { id: era?.id || alAzar(12), nombre };
   anotar('contrarreloj.nombre', nombre);
-  const mio = { id: yo.id, nombre, equipo: eq };
+  const mio = { id: yo.id, nombre, equipo: era ? era.equipo : eq };
   if (sala.creando) {
     sala.creando = false;
     usadas = { azul: [], amarilla: [] };
-    Object.assign(e, { v: 0, fase: 'sala', turno: 0, dado: null, carta: null, marcas: [], falta: false, pausa: false, paso: null, describe: null, jugadores: [] });
-    e.equipos.forEach((q, i) => { Object.assign(q, { nombre: q.nombre.trim() || `Equipo ${i + 1}`, pos: 0, vez: 0 }); });
+    Object.assign(e, { v: 0, fase: 'sala', turno: 0, dado: null, carta: null, marcas: [], falta: false, pausa: false, paso: null, describe: null, jugadores: [], duo: Boolean(sala.duo), total: 0 });
+    if (e.duo) e.equipos = [0, 1].map((i) => ({ nombre: '', ficha: FICHAS[i].id }));
+    e.equipos.forEach((q, i) => { Object.assign(q, { nombre: q.nombre.trim() || (e.duo ? '' : `Equipo ${i + 1}`), pos: 0, vez: 0 }); });
   } else {
     const { usadas: u, resta, ...partida } = sala.vista;
     sala.resta = resta;
@@ -143,7 +164,8 @@ function entrar(nombre, eq) {
     usadas = u;
   }
   sala.mio = mio; sala.dentro = true;
-  e.jugadores.push(mio);
+  e.jugadores = [...e.jugadores.filter((j) => j.id !== yo.id), mio];
+  if (e.duo) e.equipos[mio.equipo].nombre = nombre;
   history.replaceState(null, '', location.pathname);
   prenderPantalla();
   if (e.fase === 'jugando') {
@@ -154,8 +176,8 @@ function entrar(nombre, eq) {
   compartir();
 }
 
-function salir() {
-  if (enLinea()) {
+function salir(sinAvisar = false) {
+  if (enLinea() && !sinAvisar) {
     e.jugadores = e.jugadores.filter((j) => j.id !== yo.id);
     compartir();
   }
@@ -176,8 +198,10 @@ function pintarSala() {
   $('sala-equipos').replaceChildren(...e.equipos.map((eq, i) => {
     const li = document.createElement('li');
     const fila = document.createElement('div');
-    const nombre = document.createElement('span'); nombre.className = 'nombre'; nombre.textContent = eq.nombre;
+    const nombre = document.createElement('span'); nombre.className = 'nombre';
+    nombre.textContent = !e.duo ? eq.nombre : deEquipo(i)[0] ? conVos(deEquipo(i)[0]) : 'Falta la otra persona';
     fila.append(fichaMini(eq), nombre);
+    if (e.duo) { li.append(fila); return li; }
     if (i !== miEquipo()) {
       const pasar = document.createElement('button');
       pasar.type = 'button'; pasar.className = 'boton-texto'; pasar.textContent = 'Pasarme acá';
@@ -185,13 +209,15 @@ function pintarSala() {
       fila.append(pasar);
     }
     const gente = document.createElement('p');
-    gente.textContent = deEquipo(i).map((j) => (j.id === yo.id ? `${j.nombre} (vos)` : j.nombre)).join(', ') || 'Todavía no hay nadie';
+    gente.textContent = deEquipo(i).map(conVos).join(', ') || 'Todavía no hay nadie';
     li.append(fila, gente);
     return li;
   }));
   const conGente = e.equipos.filter((_, i) => deEquipo(i).length).length;
   $('sala-empezar').disabled = conGente < 2;
-  $('sala-ayuda').textContent = conGente < 2
+  $('sala-ayuda').textContent = e.duo
+    ? (conGente < 2 ? 'Pasale el link o el código a la otra persona.' : 'Llámense y empiecen. Una persona describe, la otra adivina, y se van turnando.')
+    : conGente < 2
     ? 'Para empezar hace falta gente en dos equipos.'
     : 'Los equipos vacíos no juegan. Se puede entrar con el código aunque ya hayan empezado.';
   mostrar('sala');
@@ -203,7 +229,8 @@ function empezarSala() {
   e.jugadores.forEach((j) => { j.equipo = quedan.indexOf(j.equipo); });
   e.equipos = quedan.map((i) => ({ ...e.equipos[i], pos: 0, vez: 0 }));
   sala.mio = jugador(yo.id);
-  Object.assign(e, { turno: 0, dado: null, carta: null, marcas: [], falta: false, pausa: false, describe: null });
+  // De a dos arranca describiendo quien creó la partida, que es quien conoce el juego.
+  Object.assign(e, { turno: e.duo ? 1 : 0, total: 0, dado: null, carta: null, marcas: [], falta: false, pausa: false, describe: null });
   ir('mesa');
 }
 
@@ -212,12 +239,22 @@ function empezarSala() {
 function prepararSala() {
   $('form-nombre').addEventListener('submit', (ev) => {
     ev.preventDefault();
-    const nombre = $('nombre').value.trim().slice(0, 16);
+    const { duo } = sala.creando ? sala : sala.vista;
+    if (duo) {
+      const libre = sala.creando ? 0 : lugarLibre(sala.vista);
+      const nombre = pedirNombre(libre === undefined);
+      if (!nombre) return;
+      if (libre === undefined && !sala.vista.jugadores.some((j) => mismoNombre(j.nombre, nombre))) { errorEntrar(LLENA); return; }
+      errorEntrar(''); entrar(nombre, libre);
+      return;
+    }
+    const nombre = pedirNombre(true);
     const elegido = document.querySelector('[name=equipo]:checked');
-    if (!nombre) { errorEntrar('Escribí tu nombre.'); $('nombre').focus(); return; }
+    if (!nombre) return;
     if (!elegido) { errorEntrar('Elegí un equipo.'); return; }
     errorEntrar(''); entrar(nombre, Number(elegido.value));
   });
+  $('crear-duo').addEventListener('click', () => crearSala({ duo: true }));
   $('sala-empezar').addEventListener('click', empezarSala);
   $('describo-yo').addEventListener('click', () => { e.describe = yo.id; guardar(); pintar(); });
   return prepararEntrada((previa) => {

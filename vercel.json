@@ -26,6 +26,18 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "nunca",
+          "value": "(?<codigo>.*)"
+        }
+      ],
+      "destination": "/yo-nunca?sala=:codigo",
+      "permanent": false
+    },
+    {
       "source": "/contrarreloj.html",
       "destination": "/contrarreloj",
       "permanent": true
@@ -33,6 +45,11 @@
     {
       "source": "/impostor.html",
       "destination": "/impostor",
+      "permanent": true
+    },
+    {
+      "source": "/yo-nunca.html",
+      "destination": "/yo-nunca",
       "permanent": true
     }
   ],
@@ -44,6 +61,10 @@
     {
       "source": "/impostor",
       "destination": "/impostor.html"
+    },
+    {
+      "source": "/yo-nunca",
+      "destination": "/yo-nunca.html"
     }
   ],
   "headers": [

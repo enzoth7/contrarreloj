@@ -5,6 +5,7 @@ if (location.protocol === 'https:') {
     const url = new URL(evento.url);
     url.searchParams.delete('sala');
     url.searchParams.delete('impostor');
+    url.searchParams.delete('nunca');
     return { ...evento, url: url.toString() };
   });
   const medicion = document.createElement('script');

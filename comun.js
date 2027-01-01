@@ -18,6 +18,11 @@ function svg(tag, atributos = {}, ...hijos) {
   el.append(...hijos);
   return el;
 }
+const alguno = (lista) => lista[Math.floor(Math.random() * lista.length)];
+const juntarNombres = (lista) => lista.join(', ').replace(/, ([^,]*)$/, ' y $1');
+function item(...partes) { const li = document.createElement('li'); li.append(...partes); return li; }
+function tramo(texto, clase = '') { const s = document.createElement('span'); s.textContent = texto; s.className = clase; return s; }
+const conVos = (j) => (j.id === yo.id ? `${j.nombre} (vos)` : j.nombre);
 function leer(clave, porDefecto) {
   try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; } catch { return porDefecto; }
 }
@@ -67,6 +72,18 @@ function contestar() {
   sala.respuesta = setTimeout(mandarPartida, 40 + Math.random() * 360);
 }
 
+const mismoNombre = (a, b) => a.toLowerCase() === b.toLowerCase();
+// El nombre escrito, o nada si falta o ya lo usa otra persona.
+function pedirNombre(repetir) {
+  const nombre = $('nombre').value.trim().slice(0, 16);
+  const repetido = !repetir && sala.vista?.jugadores.some((j) => mismoNombre(j.nombre, nombre));
+  if (nombre && !repetido) return nombre;
+  errorEntrar(nombre ? 'Ya hay alguien con ese nombre. Sumale una inicial.' : 'Escribí tu nombre.');
+  $('nombre').focus();
+  return '';
+}
+function crearSala(opciones) { errorEntrar(''); abrirSala(alAzar(6), { creando: true, ...opciones }); pintarEntrar(); $('nombre').focus(); }
+
 function errorEntrar(texto) { $('entrar-error').textContent = texto; $('entrar-error').hidden = !texto; }
 function noEsta() {
   cerrarSala();
@@ -103,6 +120,26 @@ function pintarPasos(lista) {
   $('paso-nombre').hidden = !lista;
 }
 
+/* ---------- Gente en la sala, para los juegos sin equipos ---------- */
+
+function pintarGente() {
+  $('sala-gente').replaceChildren(...e.jugadores.map((j) => {
+    const li = item(tramo(conVos(j), 'nombre'));
+    if (j.id !== yo.id) {
+      const sacar = document.createElement('button');
+      sacar.type = 'button'; sacar.className = 'boton-texto'; sacar.textContent = 'Sacar';
+      sacar.setAttribute('aria-label', `Sacar a ${j.nombre}`);
+      sacar.addEventListener('click', () => {
+        e.jugadores = e.jugadores.filter((x) => x.id !== j.id);
+        e.sacados = [...e.sacados, j.id].slice(-50);
+        compartir(); pintar();
+      });
+      li.append(sacar);
+    }
+    return li;
+  }));
+}
+
 /* ---------- Invitación ---------- */
 
 const linkSala = () => `${location.origin}/?${JUEGO.parametro}=${sala.codigo}`;
@@ -133,7 +170,7 @@ function soltarPantalla() { vigilia?.release().catch(() => {}); vigilia = null; 
 /* ---------- Arranque. retomar(previa) repone la partida guardada y devuelve al jugador ---------- */
 
 function prepararEntrada(retomar) {
-  $('crear').addEventListener('click', () => { errorEntrar(''); abrirSala(alAzar(6), { creando: true }); pintarEntrar(); $('nombre').focus(); });
+  $('crear').addEventListener('click', () => crearSala());
   $('unirse').addEventListener('click', () => { errorEntrar(''); $('codigo').value = ''; pintarEntrar(); $('codigo').focus(); });
   $('codigo').addEventListener('input', () => { $('codigo').value = limpiarCodigo($('codigo').value); errorEntrar(''); });
   $('nombre').value = leer('contrarreloj.nombre', '');
