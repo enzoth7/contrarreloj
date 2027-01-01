@@ -1,14 +1,14 @@
-# Contrarreloj, El Impostor y Yo Nunca Nunca: juegos para jugar con amigos
+# Sale Juego: juegos online gratis para jugar con amigos
 
-**[Jugar ahora: juegocontrarreloj.vercel.app](https://juegocontrarreloj.vercel.app/)**
+**[Jugar ahora: salejuego.vercel.app](https://salejuego.vercel.app/)**
 
-[![Contrarreloj, juego de palabras por equipos](compartir.png)](https://juegocontrarreloj.vercel.app/)
+[![Sale Juego: Contrarreloj, El Impostor y Yo Nunca Nunca](compartir-juegos.png)](https://salejuego.vercel.app/)
 
 Tres juegos gratis que se juegan desde el navegador, sin registrarse:
 
-- **[Contrarreloj](https://juegocontrarreloj.vercel.app/contrarreloj)**: desde 2 personas o por equipos, a describir palabras contra el tiempo.
-- **[El Impostor](https://juegocontrarreloj.vercel.app/impostor)**: todos reciben la misma palabra menos uno, que solo tiene una pista.
-- **[Yo Nunca Nunca](https://juegocontrarreloj.vercel.app/yo-nunca)**: sale una frase, cada uno contesta en secreto si lo hizo y después se muestra quiénes sí.
+- **[Contrarreloj](https://salejuego.vercel.app/contrarreloj)**: desde 2 personas o por equipos, a describir palabras contra el tiempo.
+- **[El Impostor](https://salejuego.vercel.app/impostor)**: todos reciben la misma palabra menos uno, que solo tiene una pista.
+- **[Yo Nunca Nunca](https://salejuego.vercel.app/yo-nunca)**: sale una frase, cada uno contesta en secreto si lo hizo y después se muestra quiénes sí.
 
 ## Contrarreloj
 

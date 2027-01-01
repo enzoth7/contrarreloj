@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://juegocontrarreloj.vercel.app/sitemap.xml
+Sitemap: https://salejuego.vercel.app/sitemap.xml

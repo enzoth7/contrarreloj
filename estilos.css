@@ -148,7 +148,10 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.35rem; 
 
 /* Portada: elegir el juego */
 .portada { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(16px, 3vh, 32px); max-width: 1240px; margin: 0 auto; }
-.portada h1 { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; font-weight: 700; font-stretch: 75%; }
+.portada header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 28px; }
+.portada h1 { display: flex; align-items: center; gap: .18em; font-size: clamp(2.9rem, 7vw, 5rem); line-height: 1; font-weight: 700; font-stretch: 75%; }
+.portada h1 svg { width: .95em; height: .95em; flex: none; }
+.portada header p { font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 600; }
 .juegos { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto; column-gap: clamp(14px, 2vw, 28px); max-height: 700px; }
 .ir-juego {
   min-width: 0; padding: clamp(16px, 2.2vw, 30px); display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 10px;

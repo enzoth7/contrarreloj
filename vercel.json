@@ -2,6 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/:ruta((?!google8659d5d6a6a6bee3\\.html).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "juegocontrarreloj.vercel.app"
+        }
+      ],
+      "destination": "https://salejuego.vercel.app/:ruta",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {
